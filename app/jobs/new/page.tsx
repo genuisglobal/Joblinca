@@ -12,13 +12,11 @@ import InternshipConfigurationFields, {
   buildInternshipRequirementsPayload,
   createEmptyInternshipRequirementsFormState,
 } from '@/components/jobs/InternshipConfigurationFields';
-import {
-  getInternshipTrackPostingPreset,
-  getOpportunityPostingLabel,
-} from '@/lib/internship-posting';
+import { getInternshipTrackPostingPreset } from '@/lib/internship-posting';
 import { type InternshipTrack } from '@/lib/opportunities';
 
 import { ACTIVE_ADMIN_TYPES } from '@/lib/admin-types';
+import { useTranslation } from '@/lib/i18n/context';
 
 type ApplyMethod = 'joblinca' | 'external_url' | 'email' | 'phone' | 'whatsapp' | 'multiple';
 
@@ -51,11 +49,11 @@ function formatRecruiterLabel(profile: {
   last_name?: string | null;
   full_name?: string | null;
   email?: string | null;
-}, companyName?: string | null): string {
+}, companyName?: string | null, unknownLabel = 'Unknown recruiter'): string {
   const name =
     profile.first_name || profile.last_name
       ? `${profile.first_name ?? ''} ${profile.last_name ?? ''}`.trim()
-      : profile.full_name || profile.email || 'Unknown recruiter';
+      : profile.full_name || profile.email || unknownLabel;
 
   return companyName ? `${name} (${companyName})` : name;
 }
@@ -85,6 +83,10 @@ function shouldSyncUneditedField(currentValue: string, previousValue: string) {
 export default function NewJobPage() {
   const router = useRouter();
   const supabase = createClient();
+  const { t } = useTranslation();
+  // Async role check runs once; read the latest translator through a ref
+  const tRef = useRef(t);
+  tRef.current = t;
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [location, setLocation] = useState('');
@@ -353,7 +355,7 @@ export default function NewJobPage() {
 
         if (profileError) {
           console.error('Profile fetch error:', profileError);
-          setError('Unable to verify your account. Please try logging in again.');
+          setError(tRef.current('jobPost.err.verifyAccount'));
           setLoading(false);
           return;
         }
@@ -402,7 +404,7 @@ export default function NewJobPage() {
 
             if (recruitersError || recruiterProfilesError) {
               console.error('Recruiter list fetch error:', recruitersError || recruiterProfilesError);
-              setError('Unable to load recruiters for delegation. You can still post as Joblinca.');
+              setError(tRef.current('jobPost.err.loadRecruiters'));
             } else {
               const recruiterProfileByUserId = new Map<
                 string,
@@ -426,7 +428,8 @@ export default function NewJobPage() {
                 id: recruiter.id,
                 label: formatRecruiterLabel(
                   recruiter,
-                  recruiterProfileByUserId.get(recruiter.id)?.companyName || null
+                  recruiterProfileByUserId.get(recruiter.id)?.companyName || null,
+                  tRef.current('jobPost.unknownRecruiter')
                 ),
                 companyName: recruiterProfileByUserId.get(recruiter.id)?.companyName || null,
                 companyLogoUrl:
@@ -449,7 +452,7 @@ export default function NewJobPage() {
       } catch (err) {
         console.error('Role check error:', err);
         // On error, show error instead of redirecting
-        setError('Unable to verify your permissions. Please try again.');
+        setError(tRef.current('jobPost.err.verifyPermissions'));
         setLoadingRecruiters(false);
       } finally {
         setLoading(false);
@@ -466,9 +469,9 @@ export default function NewJobPage() {
   const selectedRecruiterMissingFields =
     selectedRecruiterProfile
       ? [
-          !selectedRecruiterProfile.companyName ? 'company name' : null,
-          !selectedRecruiterProfile.contactEmail ? 'contact email' : null,
-          !selectedRecruiterProfile.contactPhone ? 'contact phone or WhatsApp' : null,
+          !selectedRecruiterProfile.companyName ? t('jobPost.missing.companyName') : null,
+          !selectedRecruiterProfile.contactEmail ? t('jobPost.missing.contactEmail') : null,
+          !selectedRecruiterProfile.contactPhone ? t('jobPost.missing.contactPhone') : null,
         ].filter(Boolean)
       : [];
 
@@ -542,42 +545,52 @@ export default function NewJobPage() {
   ]);
 
   const internshipPreset = getInternshipTrackPostingPreset(internshipTrack as InternshipTrack | '');
-  const opportunityLabel = getOpportunityPostingLabel(jobType, internshipTrack as InternshipTrack | '');
-  const titlePlaceholder =
-    internshipPreset?.titlePlaceholder ||
-    (jobType === 'gig' ? 'e.g. Contract Graphic Designer' : 'e.g. Software Engineer');
-  const descriptionPrompt =
-    internshipPreset?.descriptionPrompt ||
-    'Describe the responsibilities, team context, and success expectations for this opportunity.';
+  // Mirrors getOpportunityTypeLabel(): job | internship | eduInternship | proInternship | gig
+  const opportunityKey =
+    jobType === 'internship'
+      ? internshipTrack === 'education'
+        ? 'eduInternship'
+        : internshipTrack === 'professional'
+          ? 'proInternship'
+          : 'internship'
+      : jobType === 'gig'
+        ? 'gig'
+        : 'job';
+  const titlePlaceholder = internshipPreset
+    ? t(`jobPost.preset.${internshipPreset.track}.titlePlaceholder`)
+    : t(jobType === 'gig' ? 'jobPost.titlePlaceholder.gig' : 'jobPost.titlePlaceholder.job');
+  const descriptionPrompt = internshipPreset
+    ? t(`jobPost.preset.${internshipPreset.track}.descriptionPrompt`)
+    : t('jobPost.descriptionPrompt.default');
   const postingTrustSignals = [
     {
       key: 'companyName',
-      label: 'Company name added',
+      label: t('jobPost.trust.companyName'),
       done: Boolean(companyName.trim()),
     },
     {
       key: 'companyLogo',
-      label: 'Company logo uploaded',
+      label: t('jobPost.trust.companyLogo'),
       done: Boolean(companyLogoUrl),
     },
     {
       key: 'salaryRange',
-      label: 'Salary range disclosed',
+      label: t('jobPost.trust.salaryRange'),
       done: Boolean(salaryMin || salaryMax),
     },
     {
       key: 'deadline',
-      label: 'Application deadline set',
+      label: t('jobPost.trust.deadline'),
       done: Boolean(closesAt),
     },
     {
       key: 'nativeApply',
-      label: 'Joblinca apply enabled',
+      label: t('jobPost.trust.nativeApply'),
       done: applyMethod === 'joblinca',
     },
     {
       key: 'description',
-      label: 'Clear description written',
+      label: t('jobPost.trust.description'),
       done: description.trim().length >= 160,
     },
   ];
@@ -628,7 +641,7 @@ export default function NewJobPage() {
 
   async function handleGenerateDescription() {
     if (!title) {
-      setError('Please enter a job title first');
+      setError(t('jobPost.err.titleFirst'));
       return;
     }
     setGeneratingDescription(true);
@@ -650,10 +663,10 @@ export default function NewJobPage() {
         }
       } else {
         const data = await res.json().catch(() => ({}));
-        setError(data?.error || 'Failed to generate description');
+        setError(data?.error || t('jobPost.err.generateDescription'));
       }
     } catch {
-      setError('Failed to generate description. Please try again.');
+      setError(t('jobPost.err.generateDescriptionRetry'));
     } finally {
       setGeneratingDescription(false);
     }
@@ -683,12 +696,12 @@ export default function NewJobPage() {
       const data = await res.json().catch(() => ({}));
 
       if (!res.ok) {
-        throw new Error(data.error || 'Failed to upload logo');
+        throw new Error(data.error || t('jobPost.err.uploadLogo'));
       }
 
       setCompanyLogoUrl((data.logoUrl as string) || '');
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to upload logo');
+      setError(err instanceof Error ? err.message : t('jobPost.err.uploadLogo'));
     } finally {
       setUploadingLogo(false);
       e.target.value = '';
@@ -698,16 +711,16 @@ export default function NewJobPage() {
   /** Returns the apply-method validation error, or null when valid. */
   function validateApplyMethodFields(): string | null {
     if (applyMethod === 'external_url' && !externalApplyUrl) {
-      return 'Please provide an external application URL';
+      return t('jobPost.err.externalUrl');
     }
     if (applyMethod === 'email' && !applyEmail) {
-      return 'Please provide an email address for applications';
+      return t('jobPost.err.email');
     }
     if (applyMethod === 'phone' && !applyPhone) {
-      return 'Please provide a phone number for applications';
+      return t('jobPost.err.phone');
     }
     if (applyMethod === 'whatsapp' && !applyWhatsapp) {
-      return 'Please provide a WhatsApp number for applications';
+      return t('jobPost.err.whatsapp');
     }
     if (
       applyMethod === 'multiple' &&
@@ -716,7 +729,7 @@ export default function NewJobPage() {
       !applyPhone.trim() &&
       !applyWhatsapp.trim()
     ) {
-      return 'Add at least one application method when using multiple methods.';
+      return t('jobPost.err.multiple');
     }
     return null;
   }
@@ -729,21 +742,21 @@ export default function NewJobPage() {
   function handleWizardNext() {
     if (wizardStep === 0) {
       if (!title.trim()) {
-        setError('Add a job title before continuing.');
+        setError(t('jobPost.err.titleBeforeContinue'));
         return;
       }
       if (!description.trim()) {
-        setError('Add a description before continuing — the AI generator can write one from the title.');
+        setError(t('jobPost.err.descriptionBeforeContinue'));
         return;
       }
     }
     if (wizardStep === 1) {
       if (jobType === 'internship' && !internshipTrack) {
-        setError('Select whether this internship is educational or professional.');
+        setError(t('jobPost.err.internshipTrack'));
         return;
       }
       if (salaryMin.trim() && salaryMax.trim() && Number(salaryMin) > Number(salaryMax)) {
-        setError('Salary max must be greater than or equal to salary min.');
+        setError(t('jobPost.err.salaryRange'));
         return;
       }
     }
@@ -762,13 +775,13 @@ export default function NewJobPage() {
     setError(null);
 
     if (uploadingLogo) {
-      setError('Please wait for the logo upload to finish.');
+      setError(t('jobPost.err.logoUploading'));
       return;
     }
 
     // The form uses noValidate (steps hide inputs), so required checks are here
     if (!title.trim() || !description.trim()) {
-      setError(!title.trim() ? 'Job title is required.' : 'Description is required.');
+      setError(!title.trim() ? t('jobPost.err.titleRequired') : t('jobPost.err.descriptionRequired'));
       setWizardStep(0);
       return;
     }
@@ -785,12 +798,12 @@ export default function NewJobPage() {
       postingTarget === 'recruiter' &&
       !selectedRecruiterId
     ) {
-      setError('Please select a recruiter to delegate job management.');
+      setError(t('jobPost.err.selectRecruiter'));
       return;
     }
 
     if (jobType === 'internship' && !internshipTrack) {
-      setError('Select whether this internship is educational or professional.');
+      setError(t('jobPost.err.internshipTrack'));
       setWizardStep(1);
       return;
     }
@@ -800,7 +813,7 @@ export default function NewJobPage() {
       salaryMax.trim() &&
       Number(salaryMin) > Number(salaryMax)
     ) {
-      setError('Salary max must be greater than or equal to salary min.');
+      setError(t('jobPost.err.salaryRange'));
       setWizardStep(1);
       return;
     }
@@ -853,10 +866,10 @@ export default function NewJobPage() {
         }
       } else {
         const data = await res.json().catch(() => ({}));
-        setError(data?.error || 'Unable to create job');
+        setError(data?.error || t('jobPost.err.createJob'));
       }
     } catch (err) {
-      setError('Unexpected error. Please try again.');
+      setError(t('jobPost.err.unexpected'));
     }
   }
 
@@ -884,7 +897,7 @@ export default function NewJobPage() {
               d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
             />
           </svg>
-          <p className="text-gray-400">Loading...</p>
+          <p className="text-gray-400">{t('jobPost.loading')}</p>
         </div>
       </main>
     );
@@ -911,7 +924,7 @@ export default function NewJobPage() {
             </svg>
           </div>
           <h2 className="text-xl font-semibold text-gray-100 mb-2">
-            Access Error
+            {t('jobPost.accessError')}
           </h2>
           <p className="text-gray-400 mb-6">{error}</p>
           <div className="flex gap-4 justify-center">
@@ -919,13 +932,13 @@ export default function NewJobPage() {
               onClick={() => router.push('/auth/login?redirect=/jobs/new')}
               className="px-6 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors"
             >
-              Log In
+              {t('jobPost.logIn')}
             </button>
             <button
               onClick={() => router.push('/dashboard')}
               className="px-6 py-2 bg-gray-600 hover:bg-gray-700 text-white rounded-lg transition-colors"
             >
-              Go to Dashboard
+              {t('jobPost.goDashboard')}
             </button>
           </div>
         </div>
@@ -957,7 +970,7 @@ export default function NewJobPage() {
               d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
             />
           </svg>
-          <p className="text-gray-400">Redirecting...</p>
+          <p className="text-gray-400">{t('jobPost.redirecting')}</p>
         </div>
       </main>
     );
@@ -965,22 +978,22 @@ export default function NewJobPage() {
 
   return (
     <main className="max-w-2xl mx-auto p-6 text-gray-100">
-      <h1 className="text-2xl font-bold mb-4">Post a New {opportunityLabel}</h1>
+      <h1 className="text-2xl font-bold mb-4">{t(`jobPost.heading.${opportunityKey}`)}</h1>
       {error && <p className="text-red-500 mb-4">{error}</p>}
       {postingMode === 'recruiter' && (
         <div className="mb-4 space-y-3">
           <div className="rounded-lg border border-yellow-700/50 bg-yellow-900/20 p-4 text-sm text-yellow-200">
-            Recruiter-posted jobs are reviewed before they appear on the public jobs page. After submission, you will be taken to your dashboard while the post is pending approval.
+            {t('jobPost.reviewNotice')}
           </div>
           <div className="rounded-lg border border-green-700/50 bg-green-900/20 p-4 text-sm text-green-200">
-            Your first job post is free — no subscription required. After that, activate a recruiter plan to continue posting.
+            {t('jobPost.freePost')}
           </div>
         </div>
       )}
       {postingMode === 'admin' && (
         <div className="mb-4 rounded-lg border border-blue-700/50 bg-blue-900/20 p-4">
           <p className="text-sm text-blue-200 mb-3">
-            Choose who should manage this job after posting.
+            {t('jobPost.admin.choose')}
           </p>
           <div className="space-y-2">
             <label className="flex items-center gap-2 text-sm text-gray-200">
@@ -992,7 +1005,7 @@ export default function NewJobPage() {
                 onChange={() => setPostingTarget('joblinca')}
                 className="h-4 w-4"
               />
-              Post for Joblinca (managed by me)
+              {t('jobPost.admin.postForJoblinca')}
             </label>
             <label className="flex items-center gap-2 text-sm text-gray-200">
               <input
@@ -1003,13 +1016,13 @@ export default function NewJobPage() {
                 onChange={() => setPostingTarget('recruiter')}
                 className="h-4 w-4"
               />
-              Post on behalf of a recruiter
+              {t('jobPost.admin.postOnBehalf')}
             </label>
           </div>
           {postingTarget === 'recruiter' && (
             <div className="mt-3">
               <label className="block text-sm font-medium text-gray-300 mb-1">
-                Recruiter Manager
+                {t('jobPost.admin.recruiterManager')}
               </label>
               <select
                 value={selectedRecruiterId}
@@ -1018,7 +1031,7 @@ export default function NewJobPage() {
                 className="w-full px-3 py-2 bg-gray-800 text-gray-100 border border-gray-600 rounded focus:outline-none focus:ring focus:border-blue-500"
               >
                 <option value="">
-                  {loadingRecruiters ? 'Loading recruiters...' : 'Select recruiter'}
+                  {loadingRecruiters ? t('jobPost.admin.loadingRecruiters') : t('jobPost.admin.selectRecruiter')}
                 </option>
                 {recruiterOptions.map((option) => (
                   <option key={option.id} value={option.id}>
@@ -1027,27 +1040,27 @@ export default function NewJobPage() {
                 ))}
               </select>
               <p className="text-xs text-gray-400 mt-1">
-                The selected recruiter can manage the job and applications.
+                {t('jobPost.admin.recruiterCanManage')}
               </p>
               {selectedRecruiterProfile && (
                 <div className="mt-3 rounded-lg border border-gray-700 bg-gray-800/70 p-3 text-sm text-gray-200">
                   <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
                     <div>
-                      <p className="text-xs uppercase tracking-[0.16em] text-gray-400">Company</p>
+                      <p className="text-xs uppercase tracking-[0.16em] text-gray-400">{t('jobPost.admin.company')}</p>
                       <p className="mt-1 text-white">
-                        {selectedRecruiterProfile.companyName || 'Not set on recruiter profile'}
+                        {selectedRecruiterProfile.companyName || t('jobPost.admin.notSet')}
                       </p>
                     </div>
                     <div>
-                      <p className="text-xs uppercase tracking-[0.16em] text-gray-400">Primary contact</p>
+                      <p className="text-xs uppercase tracking-[0.16em] text-gray-400">{t('jobPost.admin.primaryContact')}</p>
                       <p className="mt-1 text-white">
-                        {selectedRecruiterProfile.contactEmail || selectedRecruiterProfile.contactPhone || 'Not set on recruiter profile'}
+                        {selectedRecruiterProfile.contactEmail || selectedRecruiterProfile.contactPhone || t('jobPost.admin.notSet')}
                       </p>
                     </div>
                   </div>
                   {selectedRecruiterMissingFields.length > 0 && (
                     <p className="mt-3 text-xs text-amber-300">
-                      Missing on this recruiter profile: {selectedRecruiterMissingFields.join(', ')}. Fill the fields below so the post still looks complete to candidates.
+                      {t('jobPost.admin.missing', { fields: selectedRecruiterMissingFields.join(', ') })}
                     </p>
                   )}
                 </div>
@@ -1059,13 +1072,13 @@ export default function NewJobPage() {
       {/* Use lighter card and input backgrounds for better readability */}
       {draftRestored && (
         <div className="mb-4 flex items-center justify-between gap-3 p-3 bg-blue-900/30 border border-blue-700 rounded-lg text-sm text-blue-300">
-          <span>We restored your unsaved job draft.</span>
+          <span>{t('jobPost.draftRestored')}</span>
           <button
             type="button"
             onClick={discardDraftAndReset}
             className="text-blue-300 hover:text-white underline whitespace-nowrap"
           >
-            Start fresh
+            {t('jobPost.startFresh')}
           </button>
         </div>
       )}
@@ -1097,7 +1110,7 @@ export default function NewJobPage() {
               >
                 {i < wizardStep ? '✓' : i + 1}
               </span>
-              {label}
+              {t(`jobPost.step.${i}`)}
             </button>
           ))}
         </div>
@@ -1106,36 +1119,36 @@ export default function NewJobPage() {
         <div className="rounded-xl border border-blue-700/50 bg-blue-900/20 p-4">
           <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
             <div>
-              <h2 className="text-base font-semibold text-white">Quick setup</h2>
+              <h2 className="text-base font-semibold text-white">{t('jobPost.quickSetup')}</h2>
               <p className="mt-1 text-sm text-blue-200">
-                Start from a recommended template to fill the most important defaults in one click.
+                {t('jobPost.quickSetupDesc')}
               </p>
             </div>
             <p className="text-xs uppercase tracking-[0.18em] text-blue-200/70">
-              Recommended path
+              {t('jobPost.recommendedPath')}
             </p>
           </div>
           <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2">
             {[
               {
                 key: 'standard_job',
-                title: 'Standard Job',
-                description: 'Onsite or hybrid hiring with Joblinca apply and a 30-day deadline.',
+                title: t('jobPost.starter.standard_job.title'),
+                description: t('jobPost.starter.standard_job.description'),
               },
               {
                 key: 'remote_job',
-                title: 'Remote Job',
-                description: 'Remote-ready posting with Joblinca apply and monthly salary defaults.',
+                title: t('jobPost.starter.remote_job.title'),
+                description: t('jobPost.starter.remote_job.description'),
               },
               {
                 key: 'education_internship',
-                title: 'Educational Internship',
-                description: 'Academic placement with the structured education track and native apply.',
+                title: t('jobPost.starter.education_internship.title'),
+                description: t('jobPost.starter.education_internship.description'),
               },
               {
                 key: 'professional_internship',
-                title: 'Professional Internship',
-                description: 'Portfolio-driven internship with structured screening and native apply.',
+                title: t('jobPost.starter.professional_internship.title'),
+                description: t('jobPost.starter.professional_internship.description'),
               },
             ].map((starter) => (
               <button
@@ -1156,13 +1169,13 @@ export default function NewJobPage() {
         <div className={`rounded-xl border border-emerald-700/40 bg-emerald-900/20 p-4 ${wizardStep === 3 ? '' : 'hidden'}`}>
           <div className="flex items-center justify-between gap-4">
             <div>
-              <h2 className="text-base font-semibold text-white">Trust and conversion checklist</h2>
+              <h2 className="text-base font-semibold text-white">{t('jobPost.checklist.title')}</h2>
               <p className="mt-1 text-sm text-emerald-100/80">
-                Posts with clearer employer identity, compensation, and native apply usually convert better.
+                {t('jobPost.checklist.desc')}
               </p>
             </div>
             <span className="rounded-full bg-black/20 px-3 py-1 text-xs font-medium text-white">
-              {completedTrustSignals}/{postingTrustSignals.length} complete
+              {t('jobPost.checklist.complete', { done: completedTrustSignals, total: postingTrustSignals.length })}
             </span>
           </div>
           <div className="mt-4 grid grid-cols-1 gap-2 md:grid-cols-2">
@@ -1186,17 +1199,17 @@ export default function NewJobPage() {
 
         <div className={wizardStep === 0 ? 'space-y-4' : 'hidden'}>
         <div>
-          <label className="block text-sm font-medium text-gray-300">Upload Job Description (PDF/DOCX/TXT)</label>
+          <label className="block text-sm font-medium text-gray-300">{t('jobPost.uploadJd')}</label>
           <input
             type="file"
             accept=".pdf,.doc,.docx,.txt"
             onChange={handleFileChange}
             className="mt-1 w-full text-gray-100"
           />
-          {uploading && <p className="text-sm text-gray-400 mt-1">Parsing file…</p>}
+          {uploading && <p className="text-sm text-gray-400 mt-1">{t('jobPost.parsing')}</p>}
         </div>
         <div>
-          <label className="block text-sm font-medium text-gray-300">{opportunityLabel} Title</label>
+          <label className="block text-sm font-medium text-gray-300">{t(`jobPost.titleLabel.${opportunityKey}`)}</label>
           <input
             type="text"
             value={title}
@@ -1207,7 +1220,7 @@ export default function NewJobPage() {
           />
         </div>
         <div>
-          <label className="block text-sm font-medium text-gray-300">Company Name</label>
+          <label className="block text-sm font-medium text-gray-300">{t('jobPost.companyName')}</label>
           <input
             type="text"
             value={companyName}
@@ -1216,14 +1229,14 @@ export default function NewJobPage() {
               setCompanyName(e.target.value);
             }}
             className="mt-1 w-full px-3 py-2 bg-gray-800 text-gray-100 border border-gray-600 rounded focus:outline-none focus:ring focus:border-blue-500 placeholder-gray-500"
-            placeholder="e.g. Acme Corp"
+            placeholder={t('jobPost.companyNamePlaceholder')}
           />
           <p className="text-xs text-gray-500 mt-2">
-            Use the exact employer name candidates should recognize in search results and alerts.
+            {t('jobPost.companyNameHint')}
           </p>
         </div>
         <div>
-          <label className="block text-sm font-medium text-gray-300">Company Logo (optional)</label>
+          <label className="block text-sm font-medium text-gray-300">{t('jobPost.companyLogo')}</label>
           <input
             type="file"
             accept="image/jpeg,image/png,image/webp,image/gif"
@@ -1232,20 +1245,20 @@ export default function NewJobPage() {
             className="mt-1 w-full px-3 py-2 bg-gray-800 text-gray-100 border border-gray-600 rounded focus:outline-none focus:ring focus:border-blue-500"
           />
           <p className="text-xs text-gray-400 mt-2">
-            Upload a JPEG, PNG, WebP, or GIF image up to 2MB.
+            {t('jobPost.companyLogoHint')}
           </p>
-          {uploadingLogo && <p className="text-sm text-blue-400 mt-2">Uploading logo...</p>}
+          {uploadingLogo && <p className="text-sm text-blue-400 mt-2">{t('jobPost.uploadingLogo')}</p>}
           {companyLogoUrl && (
             <div className="mt-3 flex items-center gap-4 rounded-lg border border-gray-600 bg-gray-800/60 p-3">
               <Image
                 src={companyLogoUrl}
-                alt="Company logo preview"
+                alt={t('jobPost.logoPreviewAlt')}
                 width={56}
                 height={56}
                 className="h-14 w-14 rounded-lg object-cover"
               />
               <div className="min-w-0 flex-1">
-                <p className="text-sm font-medium text-white">Logo ready</p>
+                <p className="text-sm font-medium text-white">{t('jobPost.logoReady')}</p>
                 <p className="truncate text-xs text-gray-400">{companyLogoUrl}</p>
               </div>
               <button
@@ -1256,7 +1269,7 @@ export default function NewJobPage() {
                 }}
                 className="px-3 py-1.5 text-sm text-gray-300 hover:text-white transition-colors"
               >
-                Remove
+                {t('jobPost.remove')}
               </button>
             </div>
           )}
@@ -1265,19 +1278,19 @@ export default function NewJobPage() {
 
         <div className={wizardStep === 1 ? 'space-y-4' : 'hidden'}>
         <div>
-          <label className="block text-sm font-medium text-gray-300">Location</label>
+          <label className="block text-sm font-medium text-gray-300">{t('jobPost.location')}</label>
           <input
             type="text"
             value={location}
             onChange={(e) => setLocation(e.target.value)}
             className="mt-1 w-full px-3 py-2 bg-gray-800 text-gray-100 border border-gray-600 rounded focus:outline-none focus:ring focus:border-blue-500 placeholder-gray-500"
-            placeholder="City / Region"
+            placeholder={t('jobPost.locationPlaceholder')}
           />
         </div>
         <div>
           <label className="block text-sm font-medium text-gray-300">
-            Salary range
-            <span className="text-gray-500 font-normal"> — boosts visibility on Google for Jobs</span>
+            {t('jobPost.salaryRange')}
+            <span className="text-gray-500 font-normal">{t('jobPost.salaryHint')}</span>
           </label>
           <div className="mt-1 grid grid-cols-2 gap-2">
             <input
@@ -1314,47 +1327,47 @@ export default function NewJobPage() {
               onChange={(e) => setSalaryPeriod(e.target.value as typeof salaryPeriod)}
               className="px-3 py-2 bg-gray-800 text-gray-100 border border-gray-600 rounded focus:outline-none focus:ring focus:border-blue-500"
             >
-              <option value="HOUR">per hour</option>
-              <option value="DAY">per day</option>
-              <option value="WEEK">per week</option>
-              <option value="MONTH">per month</option>
-              <option value="YEAR">per year</option>
+              <option value="HOUR">{t('jobPost.period.HOUR')}</option>
+              <option value="DAY">{t('jobPost.period.DAY')}</option>
+              <option value="WEEK">{t('jobPost.period.WEEK')}</option>
+              <option value="MONTH">{t('jobPost.period.MONTH')}</option>
+              <option value="YEAR">{t('jobPost.period.YEAR')}</option>
             </select>
           </div>
         </div>
         <div>
-          <label className="block text-sm font-medium text-gray-300">Work Type</label>
+          <label className="block text-sm font-medium text-gray-300">{t('jobPost.workTypeLabel')}</label>
           <select
             value={workType}
             onChange={(e) => setWorkType(e.target.value)}
             className="mt-1 w-full px-3 py-2 bg-gray-800 text-gray-100 border border-gray-600 rounded focus:outline-none focus:ring focus:border-blue-500"
           >
-            <option value="onsite">Onsite</option>
-            <option value="remote">Remote</option>
-            <option value="hybrid">Hybrid</option>
+            <option value="onsite">{t('jobPost.workType.onsite')}</option>
+            <option value="remote">{t('jobPost.workType.remote')}</option>
+            <option value="hybrid">{t('jobPost.workType.hybrid')}</option>
           </select>
         </div>
         <div>
-          <label className="block text-sm font-medium text-gray-300">Opportunity Type</label>
+          <label className="block text-sm font-medium text-gray-300">{t('jobPost.opportunityType')}</label>
           <select
             value={jobType}
             onChange={(e) => handleJobTypeChange(e.target.value)}
             className="mt-1 w-full px-3 py-2 bg-gray-800 text-gray-100 border border-gray-600 rounded focus:outline-none focus:ring focus:border-blue-500"
           >
-            <option value="job">Job</option>
-            <option value="internship">Internship</option>
-            <option value="gig">Gig</option>
+            <option value="job">{t('jobPost.jobType.job')}</option>
+            <option value="internship">{t('jobPost.jobType.internship')}</option>
+            <option value="gig">{t('jobPost.jobType.gig')}</option>
           </select>
         </div>
         <div>
-          <label className="block text-sm font-medium text-gray-300">Visibility</label>
+          <label className="block text-sm font-medium text-gray-300">{t('jobPost.visibilityLabel')}</label>
           <select
             value={visibility}
             onChange={(e) => setVisibility(e.target.value)}
             className="mt-1 w-full px-3 py-2 bg-gray-800 text-gray-100 border border-gray-600 rounded focus:outline-none focus:ring focus:border-blue-500"
           >
-            <option value="public">Public</option>
-            <option value="talent_only">Talent Only</option>
+            <option value="public">{t('jobPost.visibility.public')}</option>
+            <option value="talent_only">{t('jobPost.visibility.talent_only')}</option>
           </select>
         </div>
         <InternshipConfigurationFields
@@ -1367,7 +1380,9 @@ export default function NewJobPage() {
         />
         {jobType === 'internship' && internshipPreset && (
           <div className="rounded-lg border border-emerald-700/50 bg-emerald-900/20 p-4 text-sm text-emerald-100">
-            Native Joblinca apply is recommended here so eligibility checks, ATS stages, and matching stay structured for this {internshipPreset.label.toLowerCase()}.
+            {t('jobPost.nativeRecommended', {
+              label: t(`jobPost.preset.${internshipPreset.track}.label`).toLowerCase(),
+            })}
           </div>
         )}
         </div>
@@ -1375,7 +1390,7 @@ export default function NewJobPage() {
         <div className={wizardStep === 0 ? 'space-y-4' : 'hidden'}>
         <div>
           <div className="flex items-center justify-between mb-1">
-            <label className="block text-sm font-medium text-gray-300">{opportunityLabel} Description</label>
+            <label className="block text-sm font-medium text-gray-300">{t(`jobPost.descLabel.${opportunityKey}`)}</label>
             <button
               type="button"
               onClick={handleGenerateDescription}
@@ -1388,14 +1403,14 @@ export default function NewJobPage() {
                     <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
                     <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
                   </svg>
-                  Generating...
+                  {t('jobPost.generating')}
                 </>
               ) : (
                 <>
                   <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
                   </svg>
-                  Generate with AI
+                  {t('jobPost.generateWithAi')}
                 </>
               )}
             </button>
@@ -1409,7 +1424,7 @@ export default function NewJobPage() {
             required
           />
           <p className="text-xs text-gray-500 mt-1">
-            Tip: Enter the job title above, then click &quot;Generate with AI&quot; to auto-create a description. You can also type a brief sentence first and AI will expand it.
+            {t('jobPost.descriptionTip')}
           </p>
         </div>
 
@@ -1418,36 +1433,31 @@ export default function NewJobPage() {
         <div className={wizardStep === 2 ? 'space-y-4' : 'hidden'}>
         {/* Application Method Section */}
         <div className="border-t border-gray-600 pt-4 mt-4">
-          <h3 className="text-lg font-medium text-gray-200 mb-4">Application Method</h3>
+          <h3 className="text-lg font-medium text-gray-200 mb-4">{t('jobPost.applicationMethod')}</h3>
           <p className="text-sm text-gray-400 mb-4">
-            Choose how candidates will apply for this position
+            {t('jobPost.chooseHow')}
           </p>
 
           <div>
-            <label className="block text-sm font-medium text-gray-300">Apply Method</label>
+            <label className="block text-sm font-medium text-gray-300">{t('jobPost.applyMethod')}</label>
             <select
               value={applyMethod}
               onChange={(e) => setApplyMethod(e.target.value as ApplyMethod)}
               className="mt-1 w-full px-3 py-2 bg-gray-800 text-gray-100 border border-gray-600 rounded focus:outline-none focus:ring focus:border-blue-500"
             >
-              <option value="joblinca">JobLinca Apply (Recommended)</option>
-              <option value="external_url">External Company Website</option>
-              <option value="email">Email Application</option>
-              <option value="phone">Phone Application</option>
-              <option value="whatsapp">WhatsApp Application</option>
-              <option value="multiple">Multiple Methods</option>
+              <option value="joblinca">{t('jobPost.method.joblinca')}</option>
+              <option value="external_url">{t('jobPost.method.external_url')}</option>
+              <option value="email">{t('jobPost.method.email')}</option>
+              <option value="phone">{t('jobPost.method.phone')}</option>
+              <option value="whatsapp">{t('jobPost.method.whatsapp')}</option>
+              <option value="multiple">{t('jobPost.method.multiple')}</option>
             </select>
             <p className="text-xs text-gray-500 mt-1">
-              {applyMethod === 'joblinca' && 'Candidates apply directly through JobLinca with their profile and resume'}
-              {applyMethod === 'external_url' && 'Redirect candidates to your company\'s application page'}
-              {applyMethod === 'email' && 'Candidates will email their applications to the provided address'}
-              {applyMethod === 'phone' && 'Candidates will call the provided number to apply'}
-              {applyMethod === 'whatsapp' && 'Candidates will contact you via WhatsApp to apply'}
-              {applyMethod === 'multiple' && 'Offer multiple ways for candidates to apply'}
+              {t(`jobPost.methodHint.${applyMethod}`)}
             </p>
             {applyMethod === 'joblinca' && (
               <p className="text-xs text-emerald-300 mt-2">
-                Recommended for faster review, structured ATS handling, and stronger matching on Joblinca.
+                {t('jobPost.recommendedNote')}
               </p>
             )}
           </div>
@@ -1456,7 +1466,7 @@ export default function NewJobPage() {
           {(applyMethod === 'external_url' || applyMethod === 'multiple') && (
             <div className="mt-4">
               <label className="block text-sm font-medium text-gray-300">
-                External Application URL {applyMethod === 'external_url' && <span className="text-red-400">*</span>}
+                {t('jobPost.externalUrl')} {applyMethod === 'external_url' && <span className="text-red-400">*</span>}
               </label>
               <input
                 type="url"
@@ -1472,7 +1482,7 @@ export default function NewJobPage() {
           {(applyMethod === 'email' || applyMethod === 'multiple') && (
             <div className="mt-4">
               <label className="block text-sm font-medium text-gray-300">
-                Application Email {applyMethod === 'email' && <span className="text-red-400">*</span>}
+                {t('jobPost.applicationEmail')} {applyMethod === 'email' && <span className="text-red-400">*</span>}
               </label>
               <input
                 type="email"
@@ -1491,7 +1501,7 @@ export default function NewJobPage() {
           {(applyMethod === 'phone' || applyMethod === 'multiple') && (
             <div className="mt-4">
               <label className="block text-sm font-medium text-gray-300">
-                Application Phone Number {applyMethod === 'phone' && <span className="text-red-400">*</span>}
+                {t('jobPost.applicationPhone')} {applyMethod === 'phone' && <span className="text-red-400">*</span>}
               </label>
               <input
                 type="tel"
@@ -1510,7 +1520,7 @@ export default function NewJobPage() {
           {(applyMethod === 'whatsapp' || applyMethod === 'multiple') && (
             <div className="mt-4">
               <label className="block text-sm font-medium text-gray-300">
-                WhatsApp Number {applyMethod === 'whatsapp' && <span className="text-red-400">*</span>}
+                {t('jobPost.whatsappNumber')} {applyMethod === 'whatsapp' && <span className="text-red-400">*</span>}
               </label>
               <input
                 type="tel"
@@ -1520,23 +1530,23 @@ export default function NewJobPage() {
                   setApplyWhatsapp(e.target.value);
                 }}
                 className="mt-1 w-full px-3 py-2 bg-gray-800 text-gray-100 border border-gray-600 rounded focus:outline-none focus:ring focus:border-blue-500 placeholder-gray-500"
-                placeholder="+237 6XX XXX XXX (with country code)"
+                placeholder={t('jobPost.whatsappPlaceholder')}
                 required={applyMethod === 'whatsapp'}
               />
-              <p className="text-xs text-gray-500 mt-1">Include country code (e.g., +237 for Cameroon)</p>
+              <p className="text-xs text-gray-500 mt-1">{t('jobPost.countryCodeHint')}</p>
             </div>
           )}
 
           {applyMethod === 'multiple' && (
             <div className="mt-4 p-3 bg-blue-900/30 border border-blue-700 rounded-lg">
               <p className="text-sm text-blue-300">
-                Fill in the application methods you want to offer. Candidates will be able to choose from the provided options.
+                {t('jobPost.multipleNote')}
               </p>
             </div>
           )}
 
           <div className="mt-4">
-            <label className="block text-sm font-medium text-gray-300">Application Deadline</label>
+            <label className="block text-sm font-medium text-gray-300">{t('jobPost.deadline')}</label>
             <input
               type="date"
               value={closesAt}
@@ -1545,7 +1555,7 @@ export default function NewJobPage() {
               min={new Date().toISOString().split('T')[0]}
             />
             <p className="text-xs text-gray-500 mt-1">
-              Jobs close automatically after the deadline. Clear the date only if this role is always open.
+              {t('jobPost.deadlineHint')}
             </p>
           </div>
         </div>
@@ -1562,50 +1572,57 @@ export default function NewJobPage() {
         {wizardStep === 3 && (
           <div className="rounded-lg border border-blue-700 bg-gray-800 p-5">
             <p className="text-xs uppercase tracking-wide text-blue-400 mb-3">
-              Preview — how seekers will see this job
+              {t('jobPost.preview.header')}
             </p>
             <div className="flex items-start gap-3">
               {companyLogoUrl && (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
                   src={companyLogoUrl}
-                  alt="Company logo"
+                  alt={t('jobPost.preview.logoAlt')}
                   className="w-12 h-12 rounded object-contain bg-white/10 shrink-0"
                 />
               )}
               <div className="min-w-0">
-                <h3 className="text-xl font-semibold text-white">{title || 'Job title'}</h3>
-                <p className="text-gray-400">{companyName || 'Company name'}</p>
+                <h3 className="text-xl font-semibold text-white">{title || t('jobPost.preview.title')}</h3>
+                <p className="text-gray-400">{companyName || t('jobPost.preview.company')}</p>
               </div>
             </div>
             <div className="flex flex-wrap gap-2 mt-3 text-xs">
               {location && (
                 <span className="px-2 py-1 rounded-full bg-gray-700 text-gray-300">{location}</span>
               )}
-              <span className="px-2 py-1 rounded-full bg-gray-700 text-gray-300 capitalize">{workType}</span>
-              <span className="px-2 py-1 rounded-full bg-gray-700 text-gray-300 capitalize">
-                {jobType === 'internship' ? `${internshipTrack || ''} internship`.trim() : jobType}
+              <span className="px-2 py-1 rounded-full bg-gray-700 text-gray-300">{t(`jobPost.workType.${workType}`)}</span>
+              <span className="px-2 py-1 rounded-full bg-gray-700 text-gray-300">
+                {jobType === 'internship' || jobType === 'gig' || jobType === 'job'
+                  ? t(`jobPost.titleKind.${opportunityKey}`)
+                  : jobType}
               </span>
               {(salaryMin || salaryMax || salary) && (
                 <span className="px-2 py-1 rounded-full bg-green-900/40 text-green-300">
                   {salaryMin && salaryMax
                     ? `${Number(salaryMin).toLocaleString()}–${Number(salaryMax).toLocaleString()}`
                     : Number(salaryMin || salaryMax || salary).toLocaleString()}{' '}
-                  {salaryCurrency}/{salaryPeriod.toLowerCase()}
+                  {salaryCurrency}/{t(`jobPost.periodShort.${salaryPeriod}`)}
                 </span>
               )}
               {closesAt && (
                 <span className="px-2 py-1 rounded-full bg-yellow-900/40 text-yellow-300">
-                  Closes {closesAt}
+                  {t('jobPost.preview.closes', { date: closesAt })}
                 </span>
               )}
             </div>
             <div className="mt-4 text-sm text-gray-300 whitespace-pre-wrap border-t border-gray-700 pt-4 max-h-80 overflow-y-auto">
-              {description || 'Job description will appear here.'}
+              {description || t('jobPost.preview.description')}
             </div>
             {customQuestions.length > 0 && (
               <p className="mt-3 text-xs text-gray-500">
-                + {customQuestions.length} screening question{customQuestions.length !== 1 ? 's' : ''} during application
+                {t(
+                  customQuestions.length === 1
+                    ? 'jobPost.preview.questions.one'
+                    : 'jobPost.preview.questions.other',
+                  { count: customQuestions.length }
+                )}
               </p>
             )}
           </div>
@@ -1619,7 +1636,7 @@ export default function NewJobPage() {
             disabled={wizardStep === 0}
             className="px-4 py-2 rounded text-gray-300 hover:text-white disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
           >
-            ← Back
+            {t('jobPost.back')}
           </button>
           {wizardStep < WIZARD_STEPS.length - 1 ? (
             <button
@@ -1627,14 +1644,14 @@ export default function NewJobPage() {
               onClick={handleWizardNext}
               className="bg-blue-600 text-white px-5 py-2 rounded hover:bg-blue-700 transition-colors"
             >
-              Next: {WIZARD_STEPS[wizardStep + 1]} →
+              {t('jobPost.next', { step: t(`jobPost.step.${wizardStep + 1}`) })}
             </button>
           ) : (
             <button
               type="submit"
               className="bg-green-600 text-white px-5 py-2 rounded hover:bg-green-700 transition-colors"
             >
-              {postingMode === 'recruiter' ? 'Submit for Review' : 'Create Job'}
+              {postingMode === 'recruiter' ? t('jobPost.submitForReview') : t('jobPost.createJob')}
             </button>
           )}
         </div>

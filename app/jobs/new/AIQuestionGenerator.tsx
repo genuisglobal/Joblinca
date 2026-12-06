@@ -1,7 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import { CustomQuestion, generateQuestionId, getQuestionTypeLabel } from '@/lib/questions';
+import { CustomQuestion, generateQuestionId } from '@/lib/questions';
+import { useTranslation } from '@/lib/i18n/context';
 
 interface AIQuestionGeneratorProps {
   jobTitle: string;
@@ -23,6 +24,7 @@ export default function AIQuestionGenerator({
   onClose,
   onAddQuestions,
 }: AIQuestionGeneratorProps) {
+  const { t } = useTranslation();
   const [isGenerating, setIsGenerating] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [generatedQuestions, setGeneratedQuestions] = useState<GeneratedQuestion[]>([]);
@@ -30,7 +32,7 @@ export default function AIQuestionGenerator({
 
   const handleGenerate = async () => {
     if (!jobTitle.trim()) {
-      setError('Please enter a job title first');
+      setError(t('jobPost.err.titleFirst'));
       return;
     }
 
@@ -51,7 +53,7 @@ export default function AIQuestionGenerator({
 
       if (!response.ok) {
         const data = await response.json().catch(() => ({}));
-        throw new Error(data.error || 'Failed to generate questions');
+        throw new Error(data.error || t('jobPost.ai.err.generate'));
       }
 
       const data = await response.json();
@@ -61,7 +63,7 @@ export default function AIQuestionGenerator({
         setSelectedIndices(new Set(data.questions.map((_: unknown, i: number) => i)));
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'An unexpected error occurred');
+      setError(err instanceof Error ? err.message : t('jobPost.ai.err.unexpected'));
     } finally {
       setIsGenerating(false);
     }
@@ -117,9 +119,9 @@ export default function AIQuestionGenerator({
                 </svg>
               </div>
               <div>
-                <h3 className="text-xl font-semibold text-white">AI Question Generator</h3>
+                <h3 className="text-xl font-semibold text-white">{t('jobPost.ai.title')}</h3>
                 <p className="text-sm text-gray-400">
-                  Generate screening questions based on your job posting
+                  {t('jobPost.ai.subtitle')}
                 </p>
               </div>
             </div>
@@ -165,19 +167,21 @@ export default function AIQuestionGenerator({
                 </svg>
               </div>
               <p className="text-gray-400 mb-2">
-                AI will analyze your job posting and suggest relevant screening questions.
+                {t('jobPost.ai.intro')}
               </p>
               <p className="text-sm text-gray-500">
                 {jobTitle
-                  ? `Generating questions for: "${jobTitle}"`
-                  : 'Enter a job title first to generate questions'}
+                  ? t('jobPost.ai.generatingFor', { title: jobTitle })
+                  : t('jobPost.ai.enterTitleFirst')}
               </p>
             </div>
           ) : (
             <div className="space-y-3">
               <p className="text-sm text-gray-400 mb-4">
-                Select the questions you want to add ({selectedIndices.size} of{' '}
-                {generatedQuestions.length} selected)
+                {t('jobPost.ai.selectPrompt', {
+                  selected: selectedIndices.size,
+                  total: generatedQuestions.length,
+                })}
               </p>
               {generatedQuestions.map((q, index) => (
                 <label
@@ -200,8 +204,8 @@ export default function AIQuestionGenerator({
                       {q.required && <span className="text-red-400 ml-1">*</span>}
                     </p>
                     <p className="text-xs text-gray-400 mt-1">
-                      {getQuestionTypeLabel(q.type)}
-                      {q.options && ` - Options: ${q.options.join(', ')}`}
+                      {t(`jobPost.questionType.${q.type}`)}
+                      {q.options && `${t('jobPost.questions.optionsPrefix')}${q.options.join(', ')}`}
                     </p>
                   </div>
                 </label>
@@ -235,7 +239,7 @@ export default function AIQuestionGenerator({
                       d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
                     />
                   </svg>
-                  Generating Questions...
+                  {t('jobPost.ai.generatingQuestions')}
                 </>
               ) : (
                 <>
@@ -252,7 +256,7 @@ export default function AIQuestionGenerator({
                       d="M13 10V3L4 14h7v7l9-11h-7z"
                     />
                   </svg>
-                  Generate Questions
+                  {t('jobPost.ai.generate')}
                 </>
               )}
             </button>
@@ -277,7 +281,7 @@ export default function AIQuestionGenerator({
                     d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
                   />
                 </svg>
-                Regenerate
+                {t('jobPost.ai.regenerate')}
               </button>
               <button
                 type="button"
@@ -285,8 +289,10 @@ export default function AIQuestionGenerator({
                 disabled={selectedIndices.size === 0}
                 className="flex-1 px-4 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                Add {selectedIndices.size} Selected Question
-                {selectedIndices.size !== 1 ? 's' : ''}
+                {t(
+                  selectedIndices.size === 1 ? 'jobPost.ai.addSelected.one' : 'jobPost.ai.addSelected.other',
+                  { count: selectedIndices.size }
+                )}
               </button>
             </div>
           )}
