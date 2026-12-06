@@ -1,14 +1,22 @@
 'use client';
 
 import { useState } from 'react';
+import { useTranslation } from '@/lib/i18n/context';
 import {
   CustomQuestion,
   QuestionType,
   PREDEFINED_QUESTIONS,
   generateQuestionId,
-  getQuestionTypeLabel,
   validateQuestion,
 } from '@/lib/questions';
+
+// validateQuestion() returns English messages; map them to translation keys
+const QUESTION_ERROR_KEYS: Record<string, string> = {
+  'Question text is required': 'jobPost.questions.err.textRequired',
+  'Question type is required': 'jobPost.questions.err.typeRequired',
+  'Invalid question type': 'jobPost.questions.err.invalidType',
+  'Select questions require at least 2 options': 'jobPost.questions.err.minOptions',
+};
 
 interface QuestionBuilderProps {
   questions: CustomQuestion[];
@@ -21,6 +29,8 @@ export default function QuestionBuilder({
   onChange,
   onOpenAIGenerator,
 }: QuestionBuilderProps) {
+  const { t } = useTranslation();
+  const typeLabel = (type: QuestionType) => t(`jobPost.questionType.${type}`);
   const [showLibrary, setShowLibrary] = useState(false);
   const [showCustomForm, setShowCustomForm] = useState(false);
   const [customQuestion, setCustomQuestion] = useState({
@@ -62,7 +72,8 @@ export default function QuestionBuilder({
 
     const error = validateQuestion(newQuestion);
     if (error) {
-      setCustomError(error);
+      const errorKey = QUESTION_ERROR_KEYS[error];
+      setCustomError(errorKey ? t(errorKey) : error);
       return;
     }
 
@@ -82,9 +93,9 @@ export default function QuestionBuilder({
 
   return (
     <div className="bg-gray-800 rounded-xl p-6">
-      <h2 className="text-lg font-semibold text-white mb-4">Screening Questions</h2>
+      <h2 className="text-lg font-semibold text-white mb-4">{t('jobPost.questions.title')}</h2>
       <p className="text-sm text-gray-400 mb-4">
-        Add questions to screen applicants. These will be shown when candidates apply.
+        {t('jobPost.questions.desc')}
       </p>
 
       {/* Questions List */}
@@ -102,7 +113,7 @@ export default function QuestionBuilder({
                   {q.required && <span className="text-red-400 ml-1">*</span>}
                 </p>
                 <p className="text-xs text-gray-400 mt-1">
-                  Type: {getQuestionTypeLabel(q.type)}
+                  {t('jobPost.questions.typePrefix', { type: typeLabel(q.type) })}
                   {q.options && ` (${q.options.join(', ')})`}
                 </p>
               </div>
@@ -140,7 +151,7 @@ export default function QuestionBuilder({
               d="M12 4v16m8-8H4"
             />
           </svg>
-          Add from Library
+          {t('jobPost.questions.addFromLibrary')}
         </button>
         <button
           type="button"
@@ -155,7 +166,7 @@ export default function QuestionBuilder({
               d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"
             />
           </svg>
-          Add Custom
+          {t('jobPost.questions.addCustom')}
         </button>
         <button
           type="button"
@@ -170,7 +181,7 @@ export default function QuestionBuilder({
               d="M13 10V3L4 14h7v7l9-11h-7z"
             />
           </svg>
-          Generate with AI
+          {t('jobPost.generateWithAi')}
         </button>
       </div>
 
@@ -180,7 +191,7 @@ export default function QuestionBuilder({
           <div className="bg-gray-800 rounded-xl max-w-2xl w-full max-h-[80vh] overflow-hidden flex flex-col">
             <div className="p-6 border-b border-gray-700">
               <div className="flex items-center justify-between">
-                <h3 className="text-xl font-semibold text-white">Question Library</h3>
+                <h3 className="text-xl font-semibold text-white">{t('jobPost.questions.library')}</h3>
                 <button
                   type="button"
                   onClick={() => setShowLibrary(false)}
@@ -197,7 +208,7 @@ export default function QuestionBuilder({
                 </button>
               </div>
               <p className="text-sm text-gray-400 mt-1">
-                Select questions to add to your job posting
+                {t('jobPost.questions.libraryDesc')}
               </p>
             </div>
             <div className="flex-1 overflow-y-auto p-6">
@@ -217,13 +228,13 @@ export default function QuestionBuilder({
                           {q.required && <span className="text-red-400 ml-1">*</span>}
                         </p>
                         <p className="text-xs text-gray-500 mt-1">
-                          {getQuestionTypeLabel(q.type)}
-                          {q.options && ` - Options: ${q.options.join(', ')}`}
+                          {typeLabel(q.type)}
+                          {q.options && `${t('jobPost.questions.optionsPrefix')}${q.options.join(', ')}`}
                         </p>
                       </div>
                       {added ? (
                         <span className="text-xs text-green-400 px-2 py-1 bg-green-900/30 rounded">
-                          Added
+                          {t('jobPost.questions.added')}
                         </span>
                       ) : (
                         <button
@@ -231,7 +242,7 @@ export default function QuestionBuilder({
                           onClick={() => addQuestion(q)}
                           className="px-3 py-1 bg-blue-600 text-white text-sm rounded hover:bg-blue-700 transition-colors"
                         >
-                          Add
+                          {t('jobPost.questions.add')}
                         </button>
                       )}
                     </div>
@@ -245,7 +256,7 @@ export default function QuestionBuilder({
                 onClick={() => setShowLibrary(false)}
                 className="w-full px-4 py-3 bg-gray-700 text-white rounded-lg hover:bg-gray-600 transition-colors"
               >
-                Done
+                {t('jobPost.questions.done')}
               </button>
             </div>
           </div>
@@ -257,7 +268,7 @@ export default function QuestionBuilder({
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
           <div className="modal-panel bg-gray-800 rounded-xl max-w-lg w-full p-6">
             <div className="flex items-center justify-between mb-4">
-              <h3 className="text-xl font-semibold text-white">Add Custom Question</h3>
+              <h3 className="text-xl font-semibold text-white">{t('jobPost.questions.addCustomTitle')}</h3>
               <button
                 type="button"
                 onClick={() => {
@@ -286,7 +297,7 @@ export default function QuestionBuilder({
             <div className="space-y-4">
               <div>
                 <label className="block text-sm font-medium text-gray-300 mb-2">
-                  Question
+                  {t('jobPost.questions.question')}
                 </label>
                 <input
                   type="text"
@@ -295,13 +306,13 @@ export default function QuestionBuilder({
                     setCustomQuestion({ ...customQuestion, question: e.target.value })
                   }
                   className="w-full px-4 py-3 bg-gray-700 border border-gray-600 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  placeholder="Enter your question..."
+                  placeholder={t('jobPost.questions.questionPlaceholder')}
                 />
               </div>
 
               <div>
                 <label className="block text-sm font-medium text-gray-300 mb-2">
-                  Answer Type
+                  {t('jobPost.questions.answerType')}
                 </label>
                 <select
                   value={customQuestion.type}
@@ -313,11 +324,11 @@ export default function QuestionBuilder({
                   }
                   className="w-full px-4 py-3 bg-gray-700 border border-gray-600 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
                 >
-                  <option value="text">Short Text</option>
-                  <option value="textarea">Long Text</option>
-                  <option value="yesno">Yes/No</option>
-                  <option value="select">Single Choice</option>
-                  <option value="multiselect">Multiple Choice</option>
+                  <option value="text">{t('jobPost.questionType.text')}</option>
+                  <option value="textarea">{t('jobPost.questionType.textarea')}</option>
+                  <option value="yesno">{t('jobPost.questionType.yesno')}</option>
+                  <option value="select">{t('jobPost.questionType.select')}</option>
+                  <option value="multiselect">{t('jobPost.questionType.multiselect')}</option>
                 </select>
               </div>
 
@@ -325,7 +336,7 @@ export default function QuestionBuilder({
                 customQuestion.type === 'multiselect') && (
                 <div>
                   <label className="block text-sm font-medium text-gray-300 mb-2">
-                    Options (comma-separated)
+                    {t('jobPost.questions.options')}
                   </label>
                   <input
                     type="text"
@@ -348,7 +359,7 @@ export default function QuestionBuilder({
                   }
                   className="w-5 h-5 rounded bg-gray-700 border-gray-600 text-blue-600 focus:ring-blue-500"
                 />
-                <span className="text-gray-300">Required question</span>
+                <span className="text-gray-300">{t('jobPost.questions.required')}</span>
               </label>
             </div>
 
@@ -361,14 +372,14 @@ export default function QuestionBuilder({
                 }}
                 className="flex-1 px-4 py-3 bg-gray-700 text-white rounded-lg hover:bg-gray-600 transition-colors"
               >
-                Cancel
+                {t('jobPost.questions.cancel')}
               </button>
               <button
                 type="button"
                 onClick={handleAddCustom}
                 className="flex-1 px-4 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
               >
-                Add Question
+                {t('jobPost.questions.addQuestion')}
               </button>
             </div>
           </div>
