@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { fetchPublicNames } from '@/lib/profiles/public-names';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 import { rateLimit } from '@/lib/rate-limit';
 
@@ -15,7 +16,7 @@ export async function GET(request: NextRequest, context: RouteContext) {
 
   const { data: reviews, error } = await supabase
     .from('company_reviews')
-    .select('id, rating, title, body, is_current_employee, created_at, reviewer_id, profiles:reviewer_id(full_name, avatar_url)')
+    .select('id, rating, title, body, is_current_employee, created_at, reviewer_id')
     .eq('company_id', id)
     .order('created_at', { ascending: false })
     .limit(50);
@@ -31,9 +32,9 @@ export async function GET(request: NextRequest, context: RouteContext) {
     (star) => ratings.filter((r) => r === star).length
   );
 
-  // Normalize Supabase join (profiles may be array or object)
+  const names = await fetchPublicNames((reviews || []).map((r) => r.reviewer_id));
   const normalized = (reviews || []).map((r) => {
-    const p = Array.isArray(r.profiles) ? r.profiles[0] : r.profiles;
+    const p = names.get(r.reviewer_id);
     return {
       id: r.id,
       rating: r.rating,
@@ -42,7 +43,7 @@ export async function GET(request: NextRequest, context: RouteContext) {
       isCurrentEmployee: r.is_current_employee,
       createdAt: r.created_at,
       reviewer: p
-        ? { name: (p as { full_name: string | null; avatar_url: string | null }).full_name, avatarUrl: (p as { full_name: string | null; avatar_url: string | null }).avatar_url }
+        ? { name: p.full_name, avatarUrl: p.avatar_url }
         : null,
     };
   });
