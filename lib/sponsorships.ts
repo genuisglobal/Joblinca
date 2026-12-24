@@ -178,7 +178,11 @@ async function hasPartnerCoursesTable() {
       }
 
       throw new Error(`Failed to inspect partner_courses table: ${error.message}`);
-    })();
+    })().catch((error) => {
+      // Do not remember a failure, or one brief outage would break the feed until a restart.
+      partnerCoursesTableExistsPromise = null;
+      throw error;
+    });
   }
 
   return partnerCoursesTableExistsPromise;
