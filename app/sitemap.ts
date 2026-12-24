@@ -1,7 +1,10 @@
 import type { MetadataRoute } from 'next';
 import { createServiceSupabaseClient } from '@/lib/supabase/service';
-import { isJobPubliclyListable } from '@/lib/jobs/lifecycle';
+import { fetchSitemapJobs, type SitemapJob } from '@/lib/seo/sitemap-jobs';
 import { CATEGORY_SLUGS } from '@/lib/seo/job-categories';
+
+// Without this the sitemap is built once per deploy and never picks up new jobs.
+export const revalidate = 3600;
 
 const CITIES = [
   'douala',
@@ -27,8 +30,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${baseUrl}/remote-jobs`, lastModified: new Date(), changeFrequency: 'daily', priority: 0.8 },
     { url: `${baseUrl}/pricing`, lastModified: new Date(), changeFrequency: 'weekly', priority: 0.6 },
     { url: `${baseUrl}/cv-builder`, lastModified: new Date(), changeFrequency: 'monthly', priority: 0.7 },
-    { url: `${baseUrl}/learn/job-seekers`, lastModified: new Date(), changeFrequency: 'monthly', priority: 0.5 },
-    { url: `${baseUrl}/learn/recruiters`, lastModified: new Date(), changeFrequency: 'monthly', priority: 0.5 },
+    { url: `${baseUrl}/learn-more/jobseekers`, lastModified: new Date(), changeFrequency: 'monthly', priority: 0.5 },
+    { url: `${baseUrl}/learn-more/recruiters`, lastModified: new Date(), changeFrequency: 'monthly', priority: 0.5 },
     { url: `${baseUrl}/salary-insights`, lastModified: new Date(), changeFrequency: 'weekly', priority: 0.7 },
   ];
 
@@ -50,18 +53,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }))
   );
 
-  // Active job pages (last 500)
-  const { data: jobs } = await supabase
-    .from('jobs')
-    .select('id, created_at, closes_at, lifecycle_status, published, approval_status, removed_at')
-    .eq('published', true)
-    .eq('approval_status', 'approved')
-    .order('created_at', { ascending: false })
-    .limit(500);
+  // Active job pages. When an hourly refresh fails, rethrowing makes Next.js keep
+  // serving the last good sitemap. A build has no earlier copy to fall back on,
+  // so it carries on without jobs and the next refresh fills them in.
+  let jobs: SitemapJob[] = [];
+  try {
+    jobs = await fetchSitemapJobs(supabase);
+  } catch (error) {
+    if (process.env.NEXT_PHASE !== 'phase-production-build') throw error;
+    console.error('[sitemap] building without job pages:', error);
+  }
 
-  const jobPages: MetadataRoute.Sitemap = (jobs || [])
-    .filter((job) => isJobPubliclyListable(job))
-    .map((job) => ({
+  const jobPages: MetadataRoute.Sitemap = jobs.map((job) => ({
     url: `${baseUrl}/jobs/${job.id}`,
     lastModified: new Date(job.created_at),
     changeFrequency: 'weekly' as const,
