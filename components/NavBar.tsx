@@ -312,6 +312,17 @@ export default function NavBar() {
         {/* Mobile: notification bell (signed in) + menu toggle */}
         <div className="flex items-center gap-1 lg:hidden">
         {isAuthenticated && !isDesktop && <NotificationBell />}
+        {!isAuthenticated && (
+          <button
+            type="button"
+            onClick={toggleLocale}
+            className="inline-flex h-11 items-center gap-1.5 rounded-lg px-3 text-sm font-medium text-gray-300 hover:text-white hover:bg-gray-800 transition-colors"
+            aria-label={locale === "en" ? t("nav.switchToFrench") : t("nav.switchToEnglish")}
+          >
+            <Languages className="w-4 h-4" />
+            {locale === "en" ? "FR" : "EN"}
+          </button>
+        )}
         <button
           ref={menuButtonRef}
           type="button"

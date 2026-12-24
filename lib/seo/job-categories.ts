@@ -15,7 +15,7 @@ export interface JobCategory {
 export const JOB_CATEGORIES: JobCategory[] = [
   {
     slug: 'developer',
-    name: { en: 'Developer', fr: 'Developpeur' },
+    name: { en: 'Developer', fr: 'Développeur' },
     keywords: [
       'developer',
       'developpeur',
@@ -30,7 +30,7 @@ export const JOB_CATEGORIES: JobCategory[] = [
     ],
     description: {
       en: 'Software engineering and programming roles across web, mobile, and backend stacks.',
-      fr: 'Postes en genie logiciel et programmation pour le web, le mobile et le back-end.',
+      fr: 'Postes en génie logiciel et programmation pour le web, le mobile et le back-end.',
     },
     skills: ['JavaScript', 'TypeScript', 'React', 'Node.js', 'Python', 'PHP'],
   },
@@ -49,7 +49,7 @@ export const JOB_CATEGORIES: JobCategory[] = [
     ],
     description: {
       en: 'Marketing, brand, growth and community-management opportunities.',
-      fr: 'Opportunites en marketing, marque, croissance et gestion de communaute.',
+      fr: 'Opportunités en marketing, marque, croissance et gestion de communauté.',
     },
     skills: ['Social media', 'SEO', 'Content', 'Analytics', 'Branding'],
   },
@@ -67,13 +67,13 @@ export const JOB_CATEGORIES: JobCategory[] = [
     ],
     description: {
       en: 'Sales, business development and account-management roles.',
-      fr: 'Postes commerciaux, developpement des affaires et gestion de comptes.',
+      fr: 'Postes commerciaux, développement des affaires et gestion de comptes.',
     },
     skills: ['Negotiation', 'CRM', 'Prospecting', 'Pipeline management'],
   },
   {
     slug: 'accounting',
-    name: { en: 'Accounting', fr: 'Comptabilite' },
+    name: { en: 'Accounting', fr: 'Comptabilité' },
     keywords: [
       'accountant',
       'comptable',
@@ -85,7 +85,7 @@ export const JOB_CATEGORIES: JobCategory[] = [
     ],
     description: {
       en: 'Accounting, audit and bookkeeping positions for verified employers.',
-      fr: 'Postes en comptabilite, audit et tenue de livres chez des employeurs verifies.',
+      fr: 'Postes en comptabilité, audit et tenue de livres chez des employeurs vérifiés.',
     },
     skills: ['IFRS', 'SYSCOHADA', 'Reporting', 'Excel'],
   },
@@ -103,7 +103,7 @@ export const JOB_CATEGORIES: JobCategory[] = [
     ],
     description: {
       en: 'Customer support and call-center roles, on-site and remote.',
-      fr: "Postes en support client et centre d'appel, sur site ou a distance.",
+      fr: "Postes en support client et centre d'appel, sur site ou à distance.",
     },
     skills: ['Communication', 'CRM', 'Patience', 'Problem solving'],
   },
@@ -139,7 +139,7 @@ export const JOB_CATEGORIES: JobCategory[] = [
     ],
     description: {
       en: 'Financial analysis, control and treasury opportunities.',
-      fr: 'Opportunites en analyse financiere, controle et tresorerie.',
+      fr: 'Opportunités en analyse financière, contrôle et trésorerie.',
     },
     skills: ['Modeling', 'Excel', 'IFRS', 'Reporting'],
   },
@@ -164,7 +164,7 @@ export const JOB_CATEGORIES: JobCategory[] = [
   },
   {
     slug: 'operations',
-    name: { en: 'Operations', fr: 'Operations' },
+    name: { en: 'Operations', fr: 'Opérations' },
     keywords: [
       'operations',
       'logistics',
@@ -176,13 +176,13 @@ export const JOB_CATEGORIES: JobCategory[] = [
     ],
     description: {
       en: 'Operations, logistics and project-management positions.',
-      fr: 'Postes en operations, logistique et gestion de projet.',
+      fr: 'Postes en opérations, logistique et gestion de projet.',
     },
     skills: ['Planning', 'KPI tracking', 'Process improvement'],
   },
   {
     slug: 'engineering',
-    name: { en: 'Engineering', fr: 'Ingenierie' },
+    name: { en: 'Engineering', fr: 'Ingénierie' },
     keywords: [
       'civil engineer',
       'mechanical engineer',
@@ -194,13 +194,13 @@ export const JOB_CATEGORIES: JobCategory[] = [
     ],
     description: {
       en: 'Civil, mechanical and electrical engineering opportunities.',
-      fr: 'Opportunites en genie civil, mecanique et electrique.',
+      fr: 'Opportunités en génie civil, mécanique et électrique.',
     },
     skills: ['AutoCAD', 'Project planning', 'Quality control'],
   },
   {
     slug: 'education',
-    name: { en: 'Education', fr: 'Education' },
+    name: { en: 'Education', fr: 'Éducation' },
     keywords: [
       'teacher',
       'professeur',
@@ -220,7 +220,7 @@ export const JOB_CATEGORIES: JobCategory[] = [
   },
   {
     slug: 'healthcare',
-    name: { en: 'Healthcare', fr: 'Sante' },
+    name: { en: 'Healthcare', fr: 'Santé' },
     keywords: [
       'nurse',
       'infirmier',
@@ -235,7 +235,7 @@ export const JOB_CATEGORIES: JobCategory[] = [
     ],
     description: {
       en: 'Medical, nursing and pharmaceutical roles for the health sector.',
-      fr: 'Postes medicaux, infirmiers et pharmaceutiques pour le secteur de la sante.',
+      fr: 'Postes médicaux, infirmiers et pharmaceutiques pour le secteur de la santé.',
     },
     skills: ['Patient care', 'Diagnostics', 'Pharmacology'],
   },
