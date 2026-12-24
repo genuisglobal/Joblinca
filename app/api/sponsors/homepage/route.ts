@@ -3,6 +3,9 @@ import { getActiveSponsorFeedItems } from '@/lib/sponsorships';
 import { isSponsorPlacement } from '@/lib/sponsorship-schema';
 
 export const dynamic = 'force-dynamic';
+// force-dynamic alone still lets Next.js reuse a cached database reply, so new or paused
+// campaigns would never show up.
+export const fetchCache = 'force-no-store';
 
 export async function GET(request: NextRequest) {
   try {
