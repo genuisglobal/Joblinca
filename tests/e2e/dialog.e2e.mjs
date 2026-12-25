@@ -49,7 +49,7 @@ for (const [width, height] of SIZES) {
     await page.getByRole('button', { name: 'Switch to French' }).waitFor();
     assert.equal(await page.getByRole('dialog').count(), 0);
     assert.equal(await page.evaluate(() => document.body.style.overflow), '');
-    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0, 'page scrolls sideways');
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width, 'page scrolls sideways');
   });
 
   await check(`${width}px: dialog is accessible, on top, and locks page scroll`, async () => {

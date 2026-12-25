@@ -477,7 +477,7 @@ export default function ApplyOptions({
       {/* Share Section */}
       <div className="mt-4 pt-4 border-t border-gray-700">
         <p className="text-gray-400 text-sm mb-3">{t('jobApply.shareJob')}</p>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <button
             onClick={() => {
               const url = window.location.href;

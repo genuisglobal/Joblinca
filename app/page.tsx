@@ -358,7 +358,7 @@ export default async function HomePage() {
           </div>
 
           {jobs.length > 0 ? (
-            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
               {jobs.map((job) => (
                 <JobCard
                   key={job.id}

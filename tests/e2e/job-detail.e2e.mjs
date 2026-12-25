@@ -127,7 +127,7 @@ const descriptionHeading = (page) => page.locator('h2', { hasText: 'Job Descript
   });
 
   await check('no horizontal page scroll at 360px', async () => {
-    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), 0);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 360);
   });
 
   await context.close();
@@ -136,7 +136,7 @@ const descriptionHeading = (page) => page.locator('h2', { hasText: 'Job Descript
 await check('320px: no horizontal scroll', async () => {
   const { context, page } = await newPage(320, 568);
   await page.goto(`${BASE_URL}${jobPath}`, { waitUntil: 'load' });
-  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), 0);
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
   await context.close();
 });
 

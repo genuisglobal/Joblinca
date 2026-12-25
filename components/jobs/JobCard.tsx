@@ -64,8 +64,9 @@ export default function JobCard({
   const meta = [workType, postedLabel].filter(Boolean).join(' · ');
   const MetaIcon = postedLabel ? Clock : Briefcase;
 
+  // min-w-0 lets long names shorten inside a grid instead of widening the page.
   return (
-    <article className="group relative rounded-2xl border border-line bg-surface-raised p-4 transition-colors hover:border-primary-600/50 focus-within:ring-2 focus-within:ring-focus sm:p-5">
+    <article className="group relative min-w-0 rounded-2xl border border-line bg-surface-raised p-4 transition-colors hover:border-primary-600/50 focus-within:ring-2 focus-within:ring-focus sm:p-5">
       <div className="flex gap-3 sm:gap-4">
         <div
           className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-line bg-surface-overlay sm:flex"

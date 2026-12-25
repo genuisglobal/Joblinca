@@ -2,6 +2,7 @@
  * Base scraper with retry, rate-limiting, and error handling.
  */
 
+import { findCameroonPhone, findWhatsAppNumber } from '@/lib/phone/cameroon';
 import type { ScrapedJob, ScrapeResult, ScraperConfig } from './types';
 import { DEFAULT_SCRAPER_CONFIG } from './types';
 
@@ -286,8 +287,6 @@ export abstract class BaseScraper {
     whatsapp: string | null;
   } {
     let email: string | null = null;
-    let phone: string | null = null;
-    let whatsapp: string | null = null;
 
     // Email extraction — skip common non-contact emails
     const emailRegex = /[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}/g;
@@ -301,43 +300,7 @@ export abstract class BaseScraper {
       }
     }
 
-    // Phone extraction — Cameroon numbers: +237, 6XX XXX XXX, 2XX XXX XXX
-    const phonePatterns = [
-      /(?:\+237[\s.-]?)(\d[\s.-]?\d[\s.-]?\d[\s.-]?\d[\s.-]?\d[\s.-]?\d[\s.-]?\d[\s.-]?\d)/g,
-      /\b(6\d{1}[\s.-]?\d{2}[\s.-]?\d{2}[\s.-]?\d{2}[\s.-]?\d{2})\b/g,
-      /\b(2\d{1}[\s.-]?\d{2}[\s.-]?\d{2}[\s.-]?\d{2}[\s.-]?\d{2})\b/g,
-      /(?:Tel|Tél|Phone|Téléphone|Contact|Appel|Call)[\s:]*(?:\+?237[\s.-]?)?(\d[\s.-]?\d[\s.-]?\d[\s.-]?\d[\s.-]?\d[\s.-]?\d[\s.-]?\d[\s.-]?\d[\s.-]?\d)/gi,
-    ];
-
-    for (const pattern of phonePatterns) {
-      const match = pattern.exec(text);
-      if (match) {
-        const raw = (match[0].includes('+237') ? match[0] : match[1]).replace(/[\s.-]/g, '');
-        if (raw.length >= 9) {
-          phone = raw.startsWith('+') ? raw : raw.startsWith('237') ? `+${raw}` : `+237${raw}`;
-          break;
-        }
-      }
-    }
-
-    // WhatsApp extraction
-    const waPatterns = [
-      /whatsapp[\s:]*(?:\+?237[\s.-]?)?(\d[\s.-]?\d[\s.-]?\d[\s.-]?\d[\s.-]?\d[\s.-]?\d[\s.-]?\d[\s.-]?\d[\s.-]?\d)/gi,
-      /wa\.me\/(\d+)/gi,
-    ];
-
-    for (const pattern of waPatterns) {
-      const match = pattern.exec(text);
-      if (match) {
-        const raw = match[1].replace(/[\s.-]/g, '');
-        if (raw.length >= 9) {
-          whatsapp = raw.startsWith('237') ? `+${raw}` : raw.length === 9 ? `+237${raw}` : `+${raw}`;
-          break;
-        }
-      }
-    }
-
-    return { email, phone, whatsapp };
+    return { email, phone: findCameroonPhone(text), whatsapp: findWhatsAppNumber(text) };
   }
 
   /**
