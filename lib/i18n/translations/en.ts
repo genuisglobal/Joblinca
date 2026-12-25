@@ -80,20 +80,6 @@ const en: Record<string, string> = {
   "home.trust.title": "Trusted by leading employers across Africa",
   "home.trust.paymentPartners": "Pay securely with Mobile Money",
 
-  // Testimonials
-  "home.testimonials.title": "Trusted by professionals across Cameroon",
-  "home.testimonials.1.quote":
-    "I registered on Tuesday and had two interview invitations by Thursday. The AI matching understood what I was looking for — not just keyword matching. I got a job in Douala within 3 weeks.",
-  "home.testimonials.1.name": "Aline T.",
-  "home.testimonials.1.role": "Marketing Manager, Douala",
-  "home.testimonials.2.quote":
-    "We posted a senior developer role and received a shortlist within 48 hours. The pre-screening saved my team days of CV review. We now use Joblinca for every hire.",
-  "home.testimonials.2.name": "Emmanuel K.",
-  "home.testimonials.2.role": "HR Director, TechHub Africa — Yaound\u00e9",
-  "home.testimonials.3.quote":
-    "As a fresh ESSEC graduate, I was overwhelmed. Joblinca matched me to finance roles I never would have found, and the WhatsApp alerts meant I was always first to apply.",
-  "home.testimonials.3.name": "Ngozi M.",
-  "home.testimonials.3.role": "Junior Accountant, Yaound\u00e9",
 
   // Featured jobs
   "home.featured.allAvailable": "All Available Jobs",
@@ -545,7 +531,6 @@ const en: Record<string, string> = {
   "pricing.metaTitle": "Pricing - Joblinca",
   "pricing.metaDescription":
     "Choose a Joblinca plan for job seekers, talents, or recruiters.",
-  "pricing.loadingPlans": "Loading plans...",
   "pricing.goToDashboard": "Go to Dashboard",
   "pricing.title": "Simple, Transparent Pricing",
   "pricing.subtitleDefault":
@@ -2111,16 +2096,6 @@ const en: Record<string, string> = {
   "interviewSlotStatus.available": "Available",
   "interviewSlotStatus.booked": "Booked",
   "interviewSlotStatus.cancelled": "Cancelled",
-  "localePrompt.title": "Choose your language / Choisissez votre langue",
-  "localePrompt.description":
-    "We'll remember your preference for future visits. / Nous enregistrerons votre preference pour vos prochaines visites.",
-  "localePrompt.englishTitle": "English",
-  "localePrompt.englishDescription": "Use Joblinca in English",
-  "localePrompt.frenchTitle": "Francais",
-  "localePrompt.frenchDescription": "Utiliser Joblinca en francais",
-  "localePrompt.note":
-    "You can change this later from the language toggle. / Vous pourrez la modifier plus tard avec le bouton de langue.",
-  "localePrompt.saving": "Saving your preference...",
 
   // ---------------------------------------------------------------------------
   // WhatsApp agent

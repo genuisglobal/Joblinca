@@ -21,7 +21,7 @@ export const CITIES: Record<string, CityInfo> = {
     region: { en: 'Centre', fr: 'Centre' },
     description: {
       en: 'The political capital of Cameroon. Home to government institutions, universities, and a growing tech scene.',
-      fr: 'Capitale politique du Cameroun. Elle abrite les institutions publiques, les universites et une scene tech en croissance.',
+      fr: 'Capitale politique du Cameroun. Elle abrite les institutions publiques, les universités et une scène tech en croissance.',
     },
   },
   bafoussam: {
@@ -30,7 +30,7 @@ export const CITIES: Record<string, CityInfo> = {
     region: { en: 'West', fr: 'Ouest' },
     description: {
       en: 'Capital of the West Region. A commercial hub known for agriculture, trade, and entrepreneurship.',
-      fr: "Capitale de la region de l'Ouest. Centre commercial reconnu pour l'agriculture, le commerce et l'entrepreneuriat.",
+      fr: "Capitale de la région de l'Ouest. Centre commercial reconnu pour l'agriculture, le commerce et l'entrepreneuriat.",
     },
   },
   limbe: {
@@ -39,7 +39,7 @@ export const CITIES: Record<string, CityInfo> = {
     region: { en: 'South-West', fr: 'Sud-Ouest' },
     description: {
       en: 'Coastal city with a strong oil and gas sector, tourism, and marine industries.',
-      fr: 'Ville cotiere avec un secteur petrolier fort, du tourisme et des activites maritimes.',
+      fr: 'Ville côtière avec un secteur pétrolier fort, du tourisme et des activités maritimes.',
     },
   },
   buea: {
@@ -57,7 +57,7 @@ export const CITIES: Record<string, CityInfo> = {
     region: { en: 'South', fr: 'Sud' },
     description: {
       en: 'Emerging port city with opportunities in logistics, construction, and hospitality.',
-      fr: "Ville portuaire en pleine croissance avec des opportunites en logistique, construction et hotellerie.",
+      fr: "Ville portuaire en pleine croissance avec des opportunités en logistique, construction et hôtellerie.",
     },
   },
   bamenda: {
@@ -66,7 +66,7 @@ export const CITIES: Record<string, CityInfo> = {
     region: { en: 'North-West', fr: 'Nord-Ouest' },
     description: {
       en: 'Capital of the North-West Region. Education hub with universities and a growing service sector.',
-      fr: "Capitale de la region du Nord-Ouest. Pole educatif avec des universites et un secteur des services en croissance.",
+      fr: "Capitale de la région du Nord-Ouest. Pôle éducatif avec des universités et un secteur des services en croissance.",
     },
   },
   garoua: {
@@ -81,10 +81,10 @@ export const CITIES: Record<string, CityInfo> = {
   maroua: {
     slug: 'maroua',
     name: 'Maroua',
-    region: { en: 'Far North', fr: 'Extreme-Nord' },
+    region: { en: 'Far North', fr: 'Extrême-Nord' },
     description: {
       en: 'Capital of the Far North. Important for NGO operations, agriculture, and public administration.',
-      fr: "Capitale de l'Extreme-Nord. Importante pour les ONG, l'agriculture et l'administration publique.",
+      fr: "Capitale de l'Extrême-Nord. Importante pour les ONG, l'agriculture et l'administration publique.",
     },
   },
   bertoua: {
@@ -93,7 +93,7 @@ export const CITIES: Record<string, CityInfo> = {
     region: { en: 'East', fr: 'Est' },
     description: {
       en: 'Gateway to the East Region. Growing opportunities in forestry, mining, and development projects.',
-      fr: "Porte d'entree de la region de l'Est. Opportunites en croissance dans la foresterie, l'exploitation miniere et les projets de developpement.",
+      fr: "Porte d'entrée de la région de l'Est. Opportunités en croissance dans la foresterie, l'exploitation minière et les projets de développement.",
     },
   },
 };

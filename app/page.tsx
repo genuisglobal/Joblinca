@@ -16,7 +16,6 @@ import {
   TrendingUp,
   Shield,
   Sparkles,
-  Quote,
   MessageCircle,
   Bell,
   Award,
@@ -490,42 +489,6 @@ export default async function HomePage() {
               height={40}
               className="object-contain opacity-50 hover:opacity-80 transition-opacity"
             />
-          </div>
-        </div>
-      </section>
-
-      {/* ── TESTIMONIALS ─────────────────────────────────────────────────── */}
-      <section className="py-16 sm:py-20 px-4 sm:px-6 bg-neutral-950">
-        <div className="max-w-6xl mx-auto">
-          <p className="text-neutral-500 text-xs uppercase tracking-widest text-center mb-10">
-            {t('home.testimonials.title')}
-          </p>
-          <div className="grid md:grid-cols-3 gap-5 sm:gap-6">
-            {([1, 2, 3] as const).map((i) => {
-              const colorMap = {
-                1: { quote: 'text-primary-500/30', avatar: 'bg-primary-600/20 text-primary-400' },
-                2: { quote: 'text-accent-500/30', avatar: 'bg-accent-500/20 text-accent-400' },
-                3: { quote: 'text-green-500/30', avatar: 'bg-green-500/20 text-green-400' },
-              };
-              const c = colorMap[i];
-              return (
-                <div key={i} className="bg-neutral-900/60 border border-neutral-800 rounded-2xl p-6 flex flex-col hover:border-neutral-700 transition-colors">
-                  <Quote className={`w-7 h-7 mb-4 ${c.quote}`} />
-                  <p className="text-neutral-300 text-sm leading-relaxed mb-6 flex-1">
-                    &ldquo;{t(`home.testimonials.${i}.quote`)}&rdquo;
-                  </p>
-                  <div className="flex items-center gap-3 pt-4 border-t border-neutral-800">
-                    <div className={`w-9 h-9 rounded-full flex items-center justify-center text-sm font-bold ${c.avatar}`}>
-                      {t(`home.testimonials.${i}.name`).charAt(0)}
-                    </div>
-                    <div>
-                      <p className="text-sm font-semibold text-neutral-200">{t(`home.testimonials.${i}.name`)}</p>
-                      <p className="text-xs text-neutral-500">{t(`home.testimonials.${i}.role`)}</p>
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
           </div>
         </div>
       </section>
