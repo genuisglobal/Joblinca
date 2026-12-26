@@ -1,4 +1,7 @@
 -- ============================================================================
+-- NOTE (2026-12-24): follow this with 20261224000100_protect_profiles.sql. On its
+-- own, section 2 below hides applicant names from recruiters.
+--
 -- RLS gap fixes — 2026-08-25
 --
 -- Triggered by a Supabase advisor alert (rls_disabled_in_public) on

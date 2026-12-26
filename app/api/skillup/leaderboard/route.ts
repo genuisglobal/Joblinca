@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { fetchPublicNames } from '@/lib/profiles/public-names';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 import {
   getCurrentDoualaWeekWindow,
@@ -40,7 +41,7 @@ export async function GET(request: NextRequest) {
   let query = supabase
     .from('talent_weekly_leaderboards')
     .select(
-      'id, week_key, week_start, week_end, challenge_id, user_id, rank, score, tie_breaker, published_at, metadata, talent_challenges (id, slug, title, domain, challenge_type), profiles:user_id (id, full_name)'
+      'id, week_key, week_start, week_end, challenge_id, user_id, rank, score, tie_breaker, published_at, metadata, talent_challenges (id, slug, title, domain, challenge_type)'
     )
     .eq('week_key', weekWindow.weekKey)
     .order('rank', { ascending: true })
@@ -58,7 +59,11 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
 
-  const rows = data || [];
+  const names = await fetchPublicNames((data || []).map((row) => row.user_id));
+  const rows = (data || []).map((row) => ({
+    ...row,
+    profiles: { id: row.user_id, full_name: names.get(row.user_id)?.full_name ?? null },
+  }));
   const grouped: Record<string, unknown[]> = {};
   for (const row of rows) {
     const key = row.challenge_id;
