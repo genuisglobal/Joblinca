@@ -11,6 +11,7 @@
  */
 
 import { BaseScraper } from '../base';
+import { employerContact } from '../board-contacts';
 import { deriveCategory } from '@/lib/externalJobs';
 import {
   MINAJOBS_BASE_URL,
@@ -92,7 +93,7 @@ export class MinaJobsScraper extends BaseScraper {
         const contacts = this.extractContacts(
           [description, detail.applyInstructions || ''].join('\n')
         );
-        job.contact_email = detail.applyEmail?.trim() || contacts.email;
+        job.contact_email = employerContact(detail.applyEmail) || contacts.email;
         job.contact_phone = contacts.phone;
         job.contact_whatsapp = contacts.whatsapp;
         if (description) job.category = deriveCategory(job.title, detail.category?.title || '', description);

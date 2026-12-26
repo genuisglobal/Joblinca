@@ -4,6 +4,7 @@
  */
 
 import { BaseScraper } from '../base';
+import { employerContact } from '../board-contacts';
 import { deriveCategory } from '@/lib/externalJobs';
 import { extractJobFromPostDetailed } from '../facebook-extractor';
 import { isAiConfigured } from '@/lib/ai/client';
@@ -191,7 +192,7 @@ export class FacebookScraper extends BaseScraper {
           posted_at: postedAt,
           closing_at: extraction.deadline,
           fetched_at: new Date().toISOString(),
-          contact_email: extraction.contact || contacts.email,
+          contact_email: employerContact(extraction.contact) || contacts.email,
           contact_phone: contacts.phone,
           contact_whatsapp: contacts.whatsapp,
         });
