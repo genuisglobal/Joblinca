@@ -33,14 +33,13 @@ const fr: Record<string, string> = {
   // ---------------------------------------------------------------------------
   // Homepage
   // ---------------------------------------------------------------------------
-  "home.trustBadge": "La plateforme n\u00b01 au Cameroun \u2014 Emplois locaux & mondiaux",
+  "home.trustBadge": "Emplois au Cameroun et à distance",
 
   // Hero
   "home.hero.title": "Le Talent Camerounais pour les",
   "home.hero.titleHighlight": "Emplois Locaux & Mondiaux",
   "home.hero.cameroon": "Cameroun",
-  "home.hero.subtitle":
-    "D\u00e9couvrez des opportunit\u00e9s. Soyez recrut\u00e9 plus vite. Connectez-vous aux meilleurs talents.",
+  "home.hero.subtitle": "Trouvez des emplois partout au Cameroun et des postes à distance. Postuler est toujours gratuit.",
   "home.hero.searchPlaceholder": "Titre, comp\u00e9tences ou entreprise",
   "home.hero.locationPlaceholder": "Ville, ex. Douala ou T\u00e9l\u00e9travail",
   "home.hero.searchButton": "Rechercher des emplois",
@@ -48,7 +47,7 @@ const fr: Record<string, string> = {
   "home.hero.imageAlt": "Des professionnels camerounais utilisent Joblinca",
   "home.hero.live": "En direct",
   "home.hero.whatsappCardTitle": "Alertes WhatsApp",
-  "home.hero.whatsappCardSubtitle": "Soyez notifié instantanément",
+  "home.hero.whatsappCardSubtitle": "Les nouvelles offres sur votre téléphone",
   "home.hero.browseAll": "Parcourir tous les emplois",
   "home.hero.imHiring": "Je recrute",
   "home.hero.freeForSeekers": "100\u00a0% gratuit pour les candidats",
@@ -66,26 +65,24 @@ const fr: Record<string, string> = {
   "home.cities.title": "Trouvez un emploi dans votre ville",
 
   // WhatsApp section
-  "home.whatsapp.badge": "Tr\u00e8s populaire au Cameroun",
+  "home.whatsapp.badge": "Gratuit pour les candidats",
   "home.whatsapp.title": "Recevez les alertes emploi sur WhatsApp",
-  "home.whatsapp.subtitle":
-    "Soyez le premier inform\u00e9 d\u00e8s qu'une offre pertinente est publi\u00e9e. Recevez des alertes instantan\u00e9es sur WhatsApp \u2014 comme vous communiquez d\u00e9j\u00e0.",
-  "home.whatsapp.feature1": "Alertes instantan\u00e9es d\u00e8s la publication d'une offre correspondante",
+  "home.whatsapp.subtitle": "Recevez sur WhatsApp les offres qui correspondent à votre profil — comme vous communiquez déjà.",
+  "home.whatsapp.feature1": "Des alertes quand de nouvelles offres correspondent à votre profil",
   "home.whatsapp.feature2": "Postulez en un clic directement depuis votre t\u00e9l\u00e9phone",
   "home.whatsapp.feature3": "Fonctionne sur tout Android ou iPhone, sans application",
   "home.whatsapp.cta": "Activer les alertes WhatsApp",
-  "home.whatsapp.note": "Rejoignez 2\u202f000+ professionnels qui l'utilisent d\u00e9j\u00e0",
+  "home.whatsapp.note": "Répondez STOP à tout moment pour arrêter les alertes",
 
   // Trust
-  "home.trust.title": "Approuv\u00e9 par des employeurs de premier plan \u00e0 travers l'Afrique",
   "home.trust.paymentPartners": "Payez en toute s\u00e9curit\u00e9 avec Mobile Money",
 
 
   // Featured jobs
   "home.featured.allAvailable": "Tous les emplois disponibles",
   "home.featured.todaysFeatured": "Emplois en vedette du jour",
-  "home.featured.rolesFromVerified": "{count} {label} d'employeurs v\u00e9rifi\u00e9s",
-  "home.featured.freshPicks": "S\u00e9lections fra\u00eeches de nos employeurs v\u00e9rifi\u00e9s",
+  "home.featured.rolesFromVerified": "{count} {label} à pourvoir",
+  "home.featured.freshPicks": "Des offres récentes auxquelles vous pouvez postuler",
   "home.featured.viewAll": "Voir les {count} emplois",
   "home.featured.roleSingular": "poste",
   "home.featured.rolePlural": "postes",
@@ -137,20 +134,16 @@ const fr: Record<string, string> = {
   "home.recruiters.title": "Recrutez des talents qualifi\u00e9s",
   "home.recruiters.subtitle":
     "Pour les employeurs qui souhaitent constituer de grandes \u00e9quipes",
-  "home.recruiters.benefit1":
-    "Recrutez plus vite \u2013 l'IA classe les candidats par pertinence",
-  "home.recruiters.benefit2":
-    "Gagnez du temps \u2013 s\u00e9lection et planification automatis\u00e9es",
+  "home.recruiters.benefit1": "Publiez votre première offre gratuitement",
+  "home.recruiters.benefit2": "Gagnez du temps – classement assisté par IA et planification des entretiens",
   "home.recruiters.benefit3":
     "Touchez plus \u2013 acc\u00e9dez au vivier de talents du Cameroun",
-  "home.recruiters.benefit4":
-    "V\u00e9rifiez la qualit\u00e9 \u2013 candidats v\u00e9rifi\u00e9s \u00e0 la demande",
+  "home.recruiters.benefit4": "Faites-vous aider – notre équipe peut évaluer et présélectionner les candidats",
   "home.recruiters.cta": "Publier une offre",
 
   // Final CTA
   "home.finalCta.title": "Le talent camerounais, pr\u00eat \u00e0 travailler",
-  "home.finalCta.subtitle":
-    "Rejoignez des milliers de professionnels et d'entreprises qui construisent l'avenir du Cameroun \u2014 ensemble.",
+  "home.finalCta.subtitle": "Trouvez votre prochain emploi, ou publiez votre première offre gratuitement.",
   "home.finalCta.badge": "Ouvert \u00e0 tous les Camerounais \u2014 Partout dans le monde",
   "home.finalCta.findJobs": "Trouver mon prochain emploi",
   "home.finalCta.hireTalent": "Recruter les meilleurs talents",
@@ -162,9 +155,9 @@ const fr: Record<string, string> = {
   "home.features.messaging.title": "Messagerie directe",
   "home.features.messaging.desc": "Discutez directement avec les recruteurs et candidats. Plus d'attente — obtenez des réponses rapidement.",
   "home.features.reviews.title": "Avis sur les entreprises",
-  "home.features.reviews.desc": "Lisez des avis honnêtes d'employés réels avant de postuler. Sachez à quoi vous attendre.",
+  "home.features.reviews.desc": "Partagez votre expérience d'un employeur et lisez les avis laissés par d'autres.",
   "home.features.salary.title": "Tendances salariales",
-  "home.features.salary.desc": "Explorez les fourchettes salariales par secteur et par ville. Négociez en toute confiance.",
+  "home.features.salary.desc": "Consultez les fourchettes salariales lorsque des offres ou des membres les ont partagées.",
   "home.features.referrals.title": "Récompenses de parrainage",
   "home.features.referrals.desc": "Parrainez des amis et gagnez des récompenses. Grandissez avec votre réseau professionnel.",
   "home.features.assessments.title": "Évaluations de compétences",
@@ -174,7 +167,7 @@ const fr: Record<string, string> = {
 
   // Salary insights teaser
   "home.salaryTeaser.title": "Connaissez votre valeur",
-  "home.salaryTeaser.desc": "Explorez les données salariales par secteur et par ville au Cameroun. Prenez des décisions de carrière éclairées.",
+  "home.salaryTeaser.desc": "Consultez les informations salariales dont nous disposons au Cameroun, et ajoutez la vôtre.",
   "home.salaryTeaser.cta": "Explorer les salaires",
 
   // ---------------------------------------------------------------------------
@@ -532,9 +525,8 @@ const fr: Record<string, string> = {
   // ---------------------------------------------------------------------------
   // Pricing
   // ---------------------------------------------------------------------------
-  "pricing.metaTitle": "Tarifs - Joblinca",
-  "pricing.metaDescription":
-    "Choisissez une offre Joblinca pour les chercheurs d'emploi, talents ou recruteurs.",
+  "pricing.metaTitle": "Tarifs",
+  "pricing.metaDescription": "Postuler est gratuit, et votre première offre aussi. Découvrez les formules Joblinca pour les candidats, les talents et les recruteurs.",
   "pricing.goToDashboard": "Aller au tableau de bord",
   "pricing.title": "Tarification simple et transparente",
   "pricing.subtitleDefault":
@@ -551,15 +543,26 @@ const fr: Record<string, string> = {
   "pricing.talentDescription":
     "Accélérez vos compétences et valorisez votre portfolio.",
   "pricing.forRecruiters": "Pour les recruteurs",
-  "pricing.recruiterDescription":
-    "Payez par offre avec des formules dédiées aux recruteurs. Choisissez votre niveau lors de la publication.",
+  "pricing.recruiterDescription": "Votre première offre est gratuite. Pour publier d'autres offres, choisissez une formule recruteur.",
   "pricing.noPlansDuration": "Aucune offre disponible pour cette durée.",
-  "pricing.noRecruiterPlans": "Aucune formule recruteur par offre n'est disponible.",
+  "pricing.noRecruiterPlans": "Aucune formule recruteur n'est disponible.",
   "pricing.mostPopular": "Le plus populaire",
   "pricing.daysSuffix": "/ {count} jours",
-  "pricing.chooseAtPosting": "Choisir lors de la publication",
   "pricing.subscribe": "S'abonner",
-  "pricing.optionalAddOn": "Option supplémentaire : {name} (+{amount} CFA)",
+  "pricing.oneTime": "paiement unique",
+  "pricing.perJob": "par offre",
+  "pricing.contactToOrder": "Nous contacter pour commander",
+  "pricing.recruiter.basic.description": "Continuez à publier après votre offre gratuite",
+  "pricing.recruiter.basic.feature1": "Publiez d'autres offres, sans date de fin",
+  "pricing.recruiter.basic.feature2": "Gérez vos candidatures",
+  "pricing.recruiter.basic.feature3": "Recherchez des profils de candidats",
+  "pricing.recruiter.trusted.description": "Publication avec présélection par IA, pendant un an",
+  "pricing.recruiter.trusted.feature1": "Publiez, gérez les candidatures et recherchez des candidats",
+  "pricing.recruiter.trusted.feature2": "Présélection par IA des candidatures reçues sur WhatsApp",
+  "pricing.recruiter.premium.description": "L'aide de notre équipe, pendant un an",
+  "pricing.recruiter.premium.feature1": "Tout ce que comprend Recruteur de confiance",
+  "pricing.recruiter.premium.feature2": "Accès au recrutement accompagné",
+  "pricing.recruiter.premium.feature3": "Assistance dédiée",
 
   // ---------------------------------------------------------------------------
   // Auth \u2013 Login
@@ -675,8 +678,7 @@ const fr: Record<string, string> = {
   // ---------------------------------------------------------------------------
   "remote.badge": "Travaillez de n'importe o\u00f9",
   "remote.title": "Emplois \u00e0 distance dans le monde",
-  "remote.subtitle":
-    "Parcourez des offres d'emploi \u00e0 distance v\u00e9rifi\u00e9es d'employeurs internationaux. Travaillez depuis le Cameroun ou n'importe o\u00f9 dans le monde.",
+  "remote.subtitle": "Parcourez des offres d'emploi à distance d'employeurs internationaux. Travaillez depuis le Cameroun ou n'importe où dans le monde.",
   "remote.opportunities": "{count} opportunit\u00e9s",
   "remote.curatedFrom": "S\u00e9lectionn\u00e9es de Remotive",
   "remote.searchPlaceholder": "Rechercher des emplois \u00e0 distance par titre...",
@@ -757,60 +759,46 @@ const fr: Record<string, string> = {
   "learnSeekers.howItWorks.step3":
     "Postulez en un clic, suivez votre progression et soyez embauch\u00e9 plus vite gr\u00e2ce \u00e0 l'IA.",
   "learnSeekers.info.remote.title": "Acc\u00e9dez aux emplois internationaux \u00e0 distance",
-  "learnSeekers.info.remote.desc":
-    "\u00c9largissez vos horizons au-del\u00e0 des march\u00e9s locaux. Nous regroupons des offres \u00e0 distance v\u00e9rifi\u00e9es de sources mondiales fiables, vous donnant acc\u00e8s \u00e0 un monde d'opportunit\u00e9s.",
-  "learnSeekers.info.secure.title": "Employeurs v\u00e9rifi\u00e9s et plateforme s\u00e9curis\u00e9e",
-  "learnSeekers.info.secure.desc":
-    "Votre s\u00e9curit\u00e9 compte. Tous les employeurs sont v\u00e9rifi\u00e9s et notre plateforme utilise une s\u00e9curit\u00e9 de niveau bancaire pour prot\u00e9ger vos donn\u00e9es.",
+  "learnSeekers.info.remote.desc": "Regardez au-delà du marché local. Nous regroupons des offres à distance de sites d'emploi internationaux, avec un lien vers l'annonce originale.",
+  "learnSeekers.info.secure.title": "Une recherche plus sûre",
+  "learnSeekers.info.secure.desc": "Les offres publiées par les employeurs sur Joblinca sont contrôlées avant leur mise en ligne, et vous pouvez signaler toute annonce suspecte. Ne payez jamais pour obtenir un emploi.",
   "learnSeekers.cta.title": "Pr\u00eat \u00e0 commencer votre parcours\u00a0?",
-  "learnSeekers.cta.subtitle":
-    "Rejoignez des milliers de Camerounais qui trouvent un emploi valorisant gr\u00e2ce \u00e0 JobLinca.",
-  "learnSeekers.metadataTitle": "En savoir plus pour les chercheurs d'emploi | Joblinca",
+  "learnSeekers.cta.subtitle": "Créez votre compte gratuit et commencez à postuler dès aujourd'hui.",
+  "learnSeekers.metadataTitle": "En savoir plus pour les chercheurs d'emploi",
   "learnSeekers.metadataDescription":
     "Découvrez comment Joblinca aide les chercheurs d'emploi avec le matching IA, la simplicité mobile et l'accès aux opportunités locales et mondiales.",
 
   // ---------------------------------------------------------------------------
   // Learn More \u2013 Recruiters
   // ---------------------------------------------------------------------------
-  "learnRecruiters.hero.title": "Trouvez rapidement des talents qualifi\u00e9s",
-  "learnRecruiters.hero.subtitle":
-    "Publiez vos offres, laissez notre IA faire le gros du travail, et recrutez mieux en moins de temps.",
+  "learnRecruiters.hero.title": "Recrutez au Cameroun avec Joblinca",
+  "learnRecruiters.hero.subtitle": "Publiez votre offre, consultez les candidats classés par pertinence et organisez les entretiens au même endroit. Votre première offre est gratuite.",
   "learnRecruiters.hero.cta1": "Publier une offre",
-  "learnRecruiters.hero.cta2": "Explorer les talents",
+  "learnRecruiters.hero.cta2": "Voir les tarifs",
   "learnRecruiters.features.title": "Pourquoi recruter avec JobLinca\u00a0?",
-  "learnRecruiters.features.screening.title": "S\u00e9lection et classement par IA",
-  "learnRecruiters.features.screening.desc":
-    "Recevez des listes de candidats pr\u00e9-class\u00e9s selon vos exigences, vous faisant gagner des heures de tri manuel.",
-  "learnRecruiters.features.talent.title": "Vivier de talents diversifi\u00e9",
-  "learnRecruiters.features.talent.desc":
-    "Acc\u00e9dez \u00e0 un large r\u00e9seau de professionnels locaux et internationaux pr\u00eats \u00e0 contribuer \u00e0 votre mission.",
-  "learnRecruiters.features.whatsapp.title": "Automatisation WhatsApp",
-  "learnRecruiters.features.whatsapp.desc":
-    "G\u00e9rez les communications avec les candidats, planifiez des entretiens et fournissez des mises \u00e0 jour directement depuis WhatsApp.",
+  "learnRecruiters.features.screening.title": "Classement assisté par IA",
+  "learnRecruiters.features.screening.desc": "Les candidats sont classés selon votre offre pour savoir qui regarder en premier. La décision vous appartient toujours.",
+  "learnRecruiters.features.talent.title": "Touchez des candidats locaux",
+  "learnRecruiters.features.talent.desc": "Votre offre est visible par les personnes qui cherchent un emploi au Cameroun et envoyée aux candidats dont le profil correspond.",
+  "learnRecruiters.features.whatsapp.title": "Des nouvelles par WhatsApp",
+  "learnRecruiters.features.whatsapp.desc": "Les candidats peuvent recevoir leurs invitations et rappels d'entretien sur WhatsApp.",
   "learnRecruiters.howItWorks.title": "Comment \u00e7a marche",
-  "learnRecruiters.howItWorks.step1":
-    "Cr\u00e9ez votre compte recruteur et v\u00e9rifiez votre entreprise.",
-  "learnRecruiters.howItWorks.step2":
-    "Publiez vos offres avec des questions de sélection optionnelles et choisissez un forfait de vérification.",
-  "learnRecruiters.howItWorks.step3":
-    "Recevez des candidats pr\u00e9s\u00e9lectionn\u00e9s, passez des entretiens et recrutez en toute confiance.",
-  "learnRecruiters.info.vetting.title": "Services de v\u00e9rification flexibles",
-  "learnRecruiters.info.vetting.desc":
-    "Choisissez parmi les forfaits Basique (examen du CV), Standard (examen + test en ligne) ou Premium (examen + test + entretien) selon vos besoins de recrutement.",
-  "learnRecruiters.info.secure.title": "Plateforme fiable et s\u00e9curis\u00e9e",
-  "learnRecruiters.info.secure.desc":
-    "Notre plateforme applique une s\u00e9curit\u00e9 au niveau des lignes (RLS) stricte et un stockage chiffr\u00e9, garantissant la confidentialit\u00e9 de vos donn\u00e9es.",
-  "learnRecruiters.cta.title": "Pr\u00eat \u00e0 recruter plus intelligemment\u00a0?",
-  "learnRecruiters.cta.subtitle":
-    "Rejoignez les entreprises innovantes qui utilisent JobLinca pour trouver et recruter des talents 5\u00d7 plus vite.",
-  "learnRecruiters.metadataTitle": "En savoir plus pour les recruteurs | Joblinca",
-  "learnRecruiters.metadataDescription":
-    "Explorez comment Joblinca aide les recruteurs à embaucher plus vite grâce au screening IA, au classement des candidats et aux services de vetting flexibles.",
+  "learnRecruiters.howItWorks.step1": "Créez votre compte recruteur et ajoutez les informations de votre entreprise.",
+  "learnRecruiters.howItWorks.step2": "Publiez votre offre, avec des questions de sélection si vous le souhaitez. Nous la contrôlons avant sa mise en ligne.",
+  "learnRecruiters.howItWorks.step3": "Examinez vos candidats, planifiez les entretiens et choisissez qui recruter.",
+  "learnRecruiters.info.vetting.title": "Besoin d'aide pour choisir ?",
+  "learnRecruiters.info.vetting.desc": "Avec le service de présélection, notre équipe évalue les candidats à votre offre, vous remet une présélection et vous aide à organiser les entretiens. Contactez-nous pour le commander.",
+  "learnRecruiters.info.secure.title": "Confidentialité par défaut",
+  "learnRecruiters.info.secure.desc": "Les CV des candidats sont conservés dans un espace privé. Ils ne peuvent pas être ouverts par un lien public.",
+  "learnRecruiters.cta.title": "Prêt à recruter ?",
+  "learnRecruiters.cta.subtitle": "Votre première offre est gratuite. Aucun abonnement requis.",
+  "learnRecruiters.metadataTitle": "Recruter au Cameroun",
+  "learnRecruiters.metadataDescription": "Publiez votre première offre gratuitement sur Joblinca, consultez les candidats classés par pertinence et organisez les entretiens.",
 
   // ---------------------------------------------------------------------------
   // CV Builder page
   // ---------------------------------------------------------------------------
-  "cv.metadataTitle": "Créateur de CV gratuit - CV professionnel | Joblinca",
+  "cv.metadataTitle": "Créateur de CV gratuit - CV professionnel",
   "cv.metadataDescription":
     "Construisez un CV professionnel et compatible ATS en quelques minutes. Le créateur de CV gratuit de Joblinca vous aide à vous faire remarquer.",
   "cv.hero.badge": "Gratuit pour tous les membres Joblinca",
@@ -823,7 +811,6 @@ const fr: Record<string, string> = {
   "cv.hero.loginLink": "Vous avez d\u00e9j\u00e0 un compte\u00a0? Connectez-vous",
   "cv.hero.free": "100\u00a0% Gratuit",
   "cv.hero.noCreditCard": "Pas de carte bancaire requise",
-  "cv.hero.trusted": "Approuv\u00e9 par des milliers",
   "cv.features.title": "Tout ce dont vous avez besoin pour cr\u00e9er un CV gagnant",
   "cv.features.subtitle":
     "Notre cr\u00e9ateur de CV est dot\u00e9 de fonctionnalit\u00e9s pour vous aider \u00e0 cr\u00e9er un CV professionnel qui se d\u00e9marque.",
@@ -868,8 +855,7 @@ const fr: Record<string, string> = {
   "cv.benefits.apply.desc":
     "Une fois votre CV pr\u00eat, postulez aux emplois sur Joblinca en un clic.",
   "cv.finalCta.title": "Pr\u00eat \u00e0 cr\u00e9er votre CV\u00a0?",
-  "cv.finalCta.subtitle":
-    "Rejoignez des milliers de chercheurs d'emploi qui ont cr\u00e9\u00e9 des CV professionnels avec Joblinca. Commencez gratuitement d\u00e8s aujourd'hui.",
+  "cv.finalCta.subtitle": "Créez un CV professionnel avec Joblinca. Commencez gratuitement dès aujourd'hui.",
   "cv.finalCta.cta": "Cr\u00e9er votre CV gratuitement",
   "cv.finalCta.note": "Gratuit pour toujours. Pas de frais cach\u00e9s.",
 

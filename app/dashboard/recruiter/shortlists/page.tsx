@@ -13,7 +13,7 @@ const COPY = {
   en: {
     title: 'Shortlists',
     subtitle: 'Screened, ranked candidates from the Joblinca Shortlist Service.',
-    empty: 'No shortlists yet. Choose the Shortlist Service when you post a job and we deliver ranked candidates within 72 hours.',
+    empty: 'No shortlists yet. Contact us to order the Shortlist Service and we deliver ranked candidates within 72 hours.',
     inProgress: 'In progress',
     delivered: 'Delivered',
     expected: 'Expected',
@@ -23,7 +23,7 @@ const COPY = {
   fr: {
     title: 'Présélections',
     subtitle: 'Candidats vérifiés et classés par le service de présélection Joblinca.',
-    empty: "Aucune présélection pour l'instant. Choisissez le service de présélection en publiant une offre : nous livrons des candidats classés sous 72 heures.",
+    empty: "Aucune présélection pour l'instant. Contactez-nous pour commander le service de présélection : nous livrons des candidats classés sous 72 heures.",
     inProgress: 'En cours',
     delivered: 'Livrée',
     expected: 'Prévue',

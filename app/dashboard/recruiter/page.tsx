@@ -344,6 +344,9 @@ export default function RecruiterDashboardPage() {
   }, [supabase, router]);
 
   const totalJobs = jobs.length;
+  // Same rule as POST /api/jobs: a recruiter's first job needs no plan.
+  const hasFreePost = !postingAccess && totalJobs === 0;
+  const canPost = postingAccess || hasFreePost;
   const publishedJobs = jobs.filter((job) => getJobManagementStatus(job) === 'live').length;
   const totalApplications = applications.length;
   const analyticsInputs = useMemo<RecruiterAnalyticsInput[]>(
@@ -558,7 +561,7 @@ export default function RecruiterDashboardPage() {
       {/* Posting Access Gate */}
       <div
         className={`rounded-xl border p-6 ${
-          postingAccess
+          canPost
             ? 'bg-emerald-900/20 border-emerald-700/40'
             : 'bg-red-900/20 border-red-700/40'
         }`}
@@ -578,20 +581,24 @@ export default function RecruiterDashboardPage() {
                   </p>
                 )}
               </>
+            ) : hasFreePost ? (
+              <p className="mt-2 text-emerald-300">
+                Your first job post is free. To post more after that, choose a recruiter plan.
+              </p>
             ) : (
               <>
                 <p className="mt-2 text-red-300">
-                  You cannot post jobs yet. Activate at least <span className="font-semibold">Basic Recruiter Verification</span> first.
+                  You have used your free job post. Activate at least the <span className="font-semibold">Basic Recruiter</span> plan to post more jobs.
                 </p>
                 <p className="text-sm text-red-200 mt-1">
-                  Without an active recruiter verification plan, job posting is locked.
+                  Your existing jobs are not affected.
                 </p>
               </>
             )}
           </div>
 
           <div className="flex flex-wrap gap-2">
-            {postingAccess ? (
+            {canPost ? (
               <Link
                 href="/jobs/new"
                 className="inline-flex items-center gap-2 px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition-colors"
@@ -609,7 +616,7 @@ export default function RecruiterDashboardPage() {
           </div>
         </div>
 
-        {!postingAccess && verificationPlans.length > 0 && (
+        {!canPost && verificationPlans.length > 0 && (
           <div className="mt-5 grid grid-cols-1 md:grid-cols-3 gap-3">
             {verificationPlans.map((plan) => (
               <button
@@ -1070,7 +1077,7 @@ export default function RecruiterDashboardPage() {
 
       {/* Quick Actions */}
       <div className="flex flex-wrap gap-4">
-        {postingAccess ? (
+        {canPost ? (
           <Link
             href="/jobs/new"
             className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"

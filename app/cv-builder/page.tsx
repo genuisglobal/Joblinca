@@ -8,7 +8,6 @@ import {
   Layout,
   Shield,
   Sparkles,
-  Users,
   Zap,
 } from 'lucide-react';
 import { getRequestLocale } from '@/lib/i18n/server';
@@ -151,10 +150,6 @@ export default function CVBuilderPage() {
               <div className="flex items-center gap-2">
                 <CheckCircle className="w-4 h-4 text-green-500" />
                 <span>{t('cv.hero.noCreditCard')}</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <Users className="w-4 h-4 text-primary-400" />
-                <span>{t('cv.hero.trusted')}</span>
               </div>
             </div>
           </div>

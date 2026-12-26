@@ -277,6 +277,15 @@ export default function PaymentModal({
         body: JSON.stringify(body),
       });
 
+      if (res.status === 401) {
+        // Plans are shown to visitors too: sign in, then come back to this page.
+        const returnTo = `${window.location.pathname}${window.location.search}`;
+        window.location.assign(
+          `${addLocalePrefix('/auth/login', locale)}?redirect=${encodeURIComponent(returnTo)}`
+        );
+        return;
+      }
+
       const data = await res.json();
 
       if (!res.ok) {
