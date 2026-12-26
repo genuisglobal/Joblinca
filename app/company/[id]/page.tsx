@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { serializeJsonLd } from '@/lib/seo/json-ld';
 import Image from 'next/image';
 import { notFound } from 'next/navigation';
 import { unstable_noStore as noStore } from 'next/cache';
@@ -134,7 +135,7 @@ export default async function CompanyPage({ params }: PageProps) {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
       />
       <main className="min-h-screen bg-neutral-950">
         <section className="border-b border-neutral-800 bg-gradient-to-b from-neutral-900 to-neutral-950">

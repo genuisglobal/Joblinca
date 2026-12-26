@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { serializeJsonLd } from '@/lib/seo/json-ld';
 import Image from 'next/image';
 import {
   Briefcase,
@@ -183,7 +184,7 @@ function HomeJsonLd({ totalJobCount }: { totalJobCount: number }) {
   return (
     <script
       type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(data) }}
+      dangerouslySetInnerHTML={{ __html: serializeJsonLd(data) }}
     />
   );
 }
@@ -767,7 +768,6 @@ export default async function HomePage() {
                 <li><Link href={addLocalePrefix('/resume', locale)} className="text-neutral-400 hover:text-white transition-colors">{t('footer.cvBuilder')}</Link></li>
                 <li><Link href={addLocalePrefix('/remote-jobs', locale)} className="text-neutral-400 hover:text-white transition-colors">{t('footer.remoteJobs')}</Link></li>
                 <li><Link href={addLocalePrefix('/salary-insights', locale)} className="text-neutral-400 hover:text-white transition-colors">{t('footer.salaryInsights')}</Link></li>
-                <li><Link href={addLocalePrefix('/companies', locale)} className="text-neutral-400 hover:text-white transition-colors">{t('footer.companies')}</Link></li>
                 <li><Link href={addLocalePrefix('/auth/register?role=candidate', locale)} className="text-neutral-400 hover:text-white transition-colors">{t('footer.createAccount')}</Link></li>
               </ul>
             </div>

@@ -188,7 +188,6 @@ const fr: Record<string, string> = {
   "footer.cvBuilder": "Cr\u00e9ateur de CV",
   "footer.remoteJobs": "Emplois \u00e0 distance",
   "footer.salaryInsights": "Tendances salariales",
-  "footer.companies": "Avis sur les entreprises",
   "footer.createAccount": "Cr\u00e9er un compte",
   "footer.forEmployers": "Pour les employeurs",
   "footer.postAJob": "Publier une offre",

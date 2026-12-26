@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { serializeJsonLd } from '@/lib/seo/json-ld';
 import Image from 'next/image';
 import { unstable_noStore as noStore } from 'next/cache';
 import { notFound } from 'next/navigation';
@@ -408,11 +409,11 @@ export default async function JobDetailPage({ params, searchParams }: PageProps)
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jobPostingJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(jobPostingJsonLd) }}
       />
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbJsonLd) }}
       />
     <div className="min-h-screen bg-gray-900">
       <div className="mx-auto max-w-6xl px-4 pt-6 pb-28 sm:pt-8 lg:pb-8">

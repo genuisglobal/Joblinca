@@ -49,7 +49,7 @@ export const DEMO_SPONSOR_CAMPAIGNS: DemoSponsorCampaignTemplate[] = [
     short_copy:
       'Employer spotlight example for a repeat recruiter building awareness before promoting individual openings in the main jobs feed.',
     cta_label: 'View Employers',
-    cta_url: '/companies',
+    cta_url: '/jobs',
     image_url: null,
     sponsor_logo_url: null,
     audience_roles: ['candidate', 'talent'],
