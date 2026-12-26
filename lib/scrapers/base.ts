@@ -3,6 +3,7 @@
  */
 
 import { findCameroonPhone, findWhatsAppNumber } from '@/lib/phone/cameroon';
+import { employerContact, stripBoardContacts } from './board-contacts';
 import type { ScrapedJob, ScrapeResult, ScraperConfig } from './types';
 import { DEFAULT_SCRAPER_CONFIG } from './types';
 
@@ -84,7 +85,12 @@ export abstract class BaseScraper {
     try {
       this.pagesScraped = 0;
       this.scrapeErrors = [];
-      const jobs = await this.scrape();
+      const jobs = (await this.scrape()).map((job) => ({
+        ...job,
+        contact_email: employerContact(job.contact_email),
+        contact_phone: employerContact(job.contact_phone),
+        contact_whatsapp: employerContact(job.contact_whatsapp),
+      }));
       return {
         source: this.source,
         jobs,
@@ -281,11 +287,12 @@ export abstract class BaseScraper {
    * Extract contact info (emails, phones, WhatsApp) from text.
    * Works on HTML body text or plain text from job detail pages.
    */
-  protected extractContacts(text: string): {
+  protected extractContacts(rawText: string): {
     email: string | null;
     phone: string | null;
     whatsapp: string | null;
   } {
+    const text = stripBoardContacts(rawText);
     let email: string | null = null;
 
     // Email extraction — skip common non-contact emails
