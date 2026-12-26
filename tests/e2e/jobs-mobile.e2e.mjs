@@ -75,7 +75,7 @@ const allTabCount = async (page) => {
   });
 
   await check('no horizontal page scroll', async () => {
-    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), 0);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 360);
   });
 
   await check('browse tabs: active tab marked, counts shown, no duplicate count tiles', async () => {
@@ -138,7 +138,7 @@ const allTabCount = async (page) => {
 await check('320px: search row and Filters button fit', async () => {
   const { context, page } = await phonePage(320, 568);
   await page.goto(`${BASE_URL}/en/jobs`, { waitUntil: 'load' });
-  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), 0);
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
   assert.ok(await page.getByRole('button', { name: /^Filters/ }).isVisible());
   await context.close();
 });

@@ -91,10 +91,12 @@ await check('header: menu button is 44px; no notification bell when logged out',
   assert.equal(await page.getByRole('button', { name: /^Notifications/ }).count(), 0);
 });
 
+// Compare with the device width: on phones innerWidth grows with a page that is
+// too wide, so comparing with it always passes.
 await check('no horizontal scroll on home and pricing', async () => {
   for (const path of ['/en', '/en/pricing']) {
     await page.goto(`${BASE_URL}${path}`, { waitUntil: 'load' });
-    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), 0, path);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 360, path);
   }
 });
 
