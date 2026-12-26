@@ -52,6 +52,7 @@ import { logAgentTurn } from '@/lib/whatsapp-agent/agent-log';
 import { rankedSearch, searchWithWidening } from './search';
 import { loadConversationHistory } from './history';
 import { runAgentTurn, type AgentTurnOutcome } from './run-turn';
+import { addAiNoticeOnce } from './ai-notice';
 import type { AgentLanguage, AgentToolDeps } from './tools';
 
 const APP_URL = process.env.NEXT_PUBLIC_APP_URL || 'https://joblinca.com';
@@ -245,6 +246,8 @@ export async function runAgentForLead(params: {
   }
 
   if (outcome.ok && !dryRun) {
+    const alreadyShown = Boolean(readMemory(lead).aiNoticeShown);
+    outcome = { ...outcome, ...addAiNoticeOnce(outcome.reply, outcome.memory, language, alreadyShown) };
     await updateLeadState(
       lead.id,
       outcome.nextState,

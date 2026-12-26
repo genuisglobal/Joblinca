@@ -71,6 +71,8 @@ export interface AgentStatePayload {
   proposedApply?: string | null;
   /** A recruiter's job post being assembled; published only after a yes. */
   jobDraft?: AgentJobDraft | null;
+  /** They have been told once that they are talking to an AI assistant. */
+  aiNoticeShown?: boolean;
 }
 
 export interface AgentJobDraft {

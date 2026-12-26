@@ -7,7 +7,7 @@ export default function PrivacyPolicyContent() {
         <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
           JobLinca Privacy Policy
         </h1>
-        <p className="mt-3 text-sm text-gray-400">Last updated: March 5, 2026</p>
+        <p className="mt-3 text-sm text-gray-400">Last updated: December 26, 2026</p>
 
         <div className="mt-10 space-y-8 text-sm leading-7 text-gray-200 sm:text-base">
           <section>
@@ -65,6 +65,19 @@ export default function PrivacyPolicyContent() {
                 We do not create full website accounts automatically from WhatsApp messages.
               </li>
               <li>
+                Replies may be written by an AI assistant. It can make mistakes, and you can ask for
+                a person at any time.
+              </li>
+              <li>
+                To answer you, the assistant sends your recent messages, including the text of voice
+                notes, and basic account details such as your first name to our AI provider, OpenAI.
+                Voice notes are also sent to OpenAI to be turned into text.
+              </li>
+              <li>
+                If you ask for an account in the chat, we prepare it only after you confirm your
+                details.
+              </li>
+              <li>
                 Subscription payments are handled on the JobLinca website only, not inside
                 WhatsApp.
               </li>
@@ -79,7 +92,7 @@ export default function PrivacyPolicyContent() {
             <h2 className="text-xl font-semibold text-white">5. Sharing of Information</h2>
             <p className="mt-2">
               We may share data with trusted infrastructure and communications providers needed to
-              operate the service, including hosting, database, and WhatsApp delivery partners.
+              operate the service, including hosting, database, AI processing, and WhatsApp delivery partners.
               We may also share candidate data with recruiters for job application processing.
             </p>
           </section>
@@ -90,6 +103,10 @@ export default function PrivacyPolicyContent() {
               We retain personal data only as long as needed for platform operation, legal
               compliance, and security. We may retain limited records for dispute prevention,
               fraud detection, and audit trails.
+            </p>
+            <p className="mt-2">
+              Review logs of the WhatsApp AI assistant&apos;s replies are deleted after 90 days. The
+              WhatsApp conversation itself is kept under the general rule above.
             </p>
           </section>
 

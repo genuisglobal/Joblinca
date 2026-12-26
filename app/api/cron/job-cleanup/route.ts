@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createServiceSupabaseClient } from '@/lib/supabase/service';
 import { isAuthorizedCronRequest } from '@/lib/cron-auth';
+import { purgeOldAgentTurns } from '@/lib/whatsapp-agent/agent-log';
 import { shouldArchiveClosedJob, shouldArchiveFilledJob } from '@/lib/jobs/lifecycle';
 
 export const runtime = 'nodejs';
@@ -173,6 +174,14 @@ export async function GET(request: NextRequest) {
   const now = new Date();
   const nowIso = now.toISOString();
 
+  // Runs first and on its own, so a job cleanup error can't stop log deletion.
+  const agentLogsDeleted = dryRun
+    ? 0
+    : await purgeOldAgentTurns(cronDb, now).catch((error) => {
+        console.error('[job-cleanup] agent log deletion failed', error);
+        return null;
+      });
+
   try {
     const [expiredLiveJobs, filledJobs, closedJobs] = await Promise.all([
       selectExpiredLiveJobs(nowIso, batchSize),
@@ -199,6 +208,7 @@ export async function GET(request: NextRequest) {
       dryRun,
       batchSize,
       reviewWindowDays,
+      agentLogsDeleted,
       expiredLive: {
         selected: expiredLiveIds.length,
         updated: expiredUpdated,

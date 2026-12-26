@@ -364,9 +364,9 @@ export default function ShortlistBuilder({
                           )}
                         </div>
                       )}
-                      {c.resumeUrl && /^https?:\/\//.test(c.resumeUrl) && (
+                      {c.resumeUrl && (
                         <a
-                          href={c.resumeUrl}
+                          href={`/api/applications/${c.applicationId}/resume`}
                           target="_blank"
                           rel="noreferrer"
                           className="mt-2 inline-block text-xs text-primary-300 hover:text-primary-200"

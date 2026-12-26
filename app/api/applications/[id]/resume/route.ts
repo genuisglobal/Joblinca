@@ -84,7 +84,10 @@ export async function GET(
       throw new Error('Authentication required');
     }
 
-    const { data, error } = await supabase
+    // Read with the service role: row policies on applications don't cover
+    // admins. Who may open the CV is decided below, before any link is made.
+    const serviceClient = createServiceSupabaseClient();
+    const { data, error } = await serviceClient
       .from('applications')
       .select(
         `
@@ -116,7 +119,6 @@ export async function GET(
 
     const resumePath = getApplicationResumePath(application);
     if (resumePath) {
-      const serviceClient = createServiceSupabaseClient();
       const { data: signed, error: signedError } = await serviceClient.storage
         .from(APPLICATION_CV_BUCKET)
         .createSignedUrl(resumePath, RESUME_URL_TTL_SECONDS);
@@ -137,7 +139,7 @@ export async function GET(
     // private resumes bucket; sign those too (they used to redirect to a
     // public URL).
     const signedProfileCv = await signCvUrl(
-      createServiceSupabaseClient(),
+      serviceClient,
       application.resume_url,
       application.applicant_id,
       RESUME_URL_TTL_SECONDS
