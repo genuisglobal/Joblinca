@@ -3,6 +3,7 @@ import { requireAdmin } from '@/lib/admin';
 import { createServiceSupabaseClient } from '@/lib/supabase/service';
 import { detectContentLanguage, normalizeLocale } from '@/lib/i18n/locale';
 import { findDuplicateJob } from '@/lib/jobs/dedup';
+import { classifyImportedListing, importedListingClosesAt } from '@/lib/jobs/imported-listing';
 
 function isMissingJobLanguageColumnError(error: { message?: string | null } | null) {
   return Boolean(error?.message?.includes('column jobs.language does not exist'));
@@ -120,6 +121,7 @@ export async function POST(request: NextRequest) {
         location: dj.location || 'Cameroon',
         company_name: dj.company_name || null,
         company_logo_url: null,
+        ...classifyImportedListing(dj.title),
         work_type: dj.remote_type || 'onsite',
         external_url: originalApplyUrl,
         salary: dj.salary_min || null,
@@ -143,7 +145,7 @@ export async function POST(request: NextRequest) {
           trust_score: dj.trust_score,
           discovered_at: dj.discovered_at,
         },
-        closes_at: dj.expires_at || null,
+        closes_at: importedListingClosesAt(dj.expires_at),
         recruiter_id: null,
       };
 

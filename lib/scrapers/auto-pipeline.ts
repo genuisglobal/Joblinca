@@ -15,6 +15,11 @@ import { createClient, SupabaseClient } from '@supabase/supabase-js';
 import { runAllScrapers } from './registry';
 import { ingestAllResults, type IngestionResult } from './ingestion';
 import { findDuplicateJob, findAllDuplicateGroups, hideDuplicateJobs } from '@/lib/jobs/dedup';
+import {
+  IMPORTED_JOB_TTL_DAYS,
+  classifyImportedListing,
+  importedListingClosesAt,
+} from '@/lib/jobs/imported-listing';
 import { detectContentLanguage, normalizeLocale } from '@/lib/i18n/locale';
 import { AUTOMATED_SCRAPER_SOURCE_SLUGS } from './catalog';
 import { loadPublishThresholds } from '@/lib/aggregation/publish-thresholds';
@@ -22,9 +27,6 @@ import { runAiVettingPass, type AiVettingStats } from '@/lib/aggregation/ai-vett
 import { getCompanyReputation, recordCompanyEvent } from '@/lib/aggregation/company-reputation';
 import { runPendingJobsReview, type PendingReviewStats } from '@/lib/jobs/posting-gate';
 import { runDescriptionBackfill, type DescriptionBackfillStats } from './description-backfill';
-
-/** Scraped jobs with no stated deadline stay live this long after last sighting */
-const DEFAULT_JOB_TTL_DAYS = 45;
 
 function getSupabase(): SupabaseClient | null {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -390,6 +392,7 @@ async function autoPublishDiscoveredJobs(supabase: SupabaseClient) {
           location: dj.location || 'Cameroon',
           company_name: dj.company_name || null,
           company_logo_url: null,
+          ...classifyImportedListing(dj.title),
           work_type: dj.remote_type || 'onsite',
           external_url: originalApplyUrl,
           salary: dj.salary_min || null,
@@ -412,9 +415,7 @@ async function autoPublishDiscoveredJobs(supabase: SupabaseClient) {
             discovered_at: dj.discovered_at,
           },
           // No stated deadline → default TTL so scraped jobs can't live forever
-          closes_at:
-            dj.expires_at ||
-            new Date(Date.now() + DEFAULT_JOB_TTL_DAYS * 86_400_000).toISOString(),
+          closes_at: importedListingClosesAt(dj.expires_at),
           recruiter_id: null,
         })
         .select('id')
@@ -507,11 +508,11 @@ async function cleanupExpiredJobs(supabase: SupabaseClient) {
 
   // Phase 2: legacy scraped jobs with NO closing date (published before the
   // default TTL existed) — archive once the source hasn't listed them for
-  // DEFAULT_JOB_TTL_DAYS. Sources re-list active jobs, so a long absence
+  // IMPORTED_JOB_TTL_DAYS. Sources re-list active jobs, so a long absence
   // means the posting is gone.
   let vanishedCount = 0;
   const notSeenCutoff = new Date(
-    Date.now() - DEFAULT_JOB_TTL_DAYS * 86_400_000
+    Date.now() - IMPORTED_JOB_TTL_DAYS * 86_400_000
   ).toISOString();
 
   const { data: vanished } = await supabase
