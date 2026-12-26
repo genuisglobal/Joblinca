@@ -62,3 +62,23 @@ export async function logAgentTurn(
     });
   }
 }
+
+/** The privacy policy promises this limit; change both together. */
+export const AGENT_LOG_RETENTION_DAYS = 90;
+
+/** Delete old agent turns. Returns how many, or null if it could not. */
+export async function purgeOldAgentTurns(
+  db: Pick<ReturnType<typeof createServiceSupabaseClient>, 'from'>,
+  now: Date = new Date()
+): Promise<number | null> {
+  const cutoff = new Date(now.getTime() - AGENT_LOG_RETENTION_DAYS * 24 * 60 * 60 * 1000).toISOString();
+  const { count, error } = await db
+    .from('wa_agent_turns')
+    .delete({ count: 'exact' })
+    .lt('created_at', cutoff);
+  if (error) {
+    console.error('[wa-agent-log] could not delete old agent turns', { error: error.message });
+    return null;
+  }
+  return count ?? 0;
+}
