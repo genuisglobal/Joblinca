@@ -28,7 +28,7 @@ export default function RecruitersContent() {
             {t('learnRecruiters.hero.cta1')}
           </Link>
           <Link
-            href={addLocalePrefix('/jobs', locale)}
+            href={addLocalePrefix('/pricing?role=recruiter', locale)}
             className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-md transition-colors"
           >
             {t('learnRecruiters.hero.cta2')}
@@ -99,7 +99,7 @@ export default function RecruitersContent() {
               {t('learnRecruiters.hero.cta1')}
             </Link>
             <Link
-              href={addLocalePrefix('/jobs', locale)}
+              href={addLocalePrefix('/pricing?role=recruiter', locale)}
               className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-md transition-colors"
             >
               {t('learnRecruiters.hero.cta2')}

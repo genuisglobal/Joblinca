@@ -84,8 +84,8 @@ export const JOB_CATEGORIES: JobCategory[] = [
       'auditor',
     ],
     description: {
-      en: 'Accounting, audit and bookkeeping positions for verified employers.',
-      fr: 'Postes en comptabilité, audit et tenue de livres chez des employeurs vérifiés.',
+      en: 'Accounting, audit and bookkeeping positions.',
+      fr: 'Postes en comptabilité, audit et tenue de livres.',
     },
     skills: ['IFRS', 'SYSCOHADA', 'Reporting', 'Excel'],
   },

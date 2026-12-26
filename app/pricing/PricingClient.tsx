@@ -11,8 +11,19 @@ import type { PlansByRole, PricingPlan as Plan } from '@/lib/pricing/plans';
 type DurationFilter = 'monthly' | 'quarterly' | 'biannual';
 type RoleFilter = 'job_seeker' | 'talent' | 'recruiter' | null;
 
-const RECRUITER_BASE_PLAN_SLUGS = new Set(['job_tier1_diy', 'job_tier2_shortlist']);
-const RECRUITER_FEATURED_ADD_ON_SLUG = 'job_tier1_featured';
+/**
+ * Recruiter plans that can be bought here, with what the site really gives for
+ * each. The feature text stored in the database lists things that do not exist
+ * (posting limits, a recruiter badge), so it is not shown.
+ */
+const RECRUITER_PLAN_COPY: Record<string, { key: string; features: number }> = {
+  recruiter_basic: { key: 'basic', features: 3 },
+  recruiter_trusted: { key: 'trusted', features: 2 },
+  recruiter_premium: { key: 'premium', features: 3 },
+};
+// Nothing in the app can take payment for a per-job plan yet, so the Shortlist
+// Service is ordered by contacting us and the other per-job plans are not shown.
+const SHORTLIST_PLAN_SLUG = 'job_tier2_shortlist';
 
 function normalizeRoleFilter(raw: string | null): RoleFilter {
   const normalized = (raw || '').trim().toLowerCase();
@@ -47,41 +58,25 @@ export default function PricingClient({ plans }: { plans: PlansByRole }) {
   }
 
   function handleSubscribe(plan: Plan) {
-    if (plan.plan_type === 'per_job') {
-      router.push(addLocalePrefix('/jobs/new', locale));
-      return;
-    }
-
     setSelectedPlan(plan);
     setShowPayment(true);
   }
 
   const jobSeekerPlans = filterByDuration(plans.job_seeker || []);
   const talentPlans = filterByDuration(plans.talent || []);
-  const recruiterPerJobPlans = (plans.recruiter || []).filter(
-    (p) => p.plan_type === 'per_job'
-  );
-  const featuredAddOn =
-    recruiterPerJobPlans.find((p) => p.slug === RECRUITER_FEATURED_ADD_ON_SLUG) || null;
-  const recruiterBasePlans = recruiterPerJobPlans
-    .filter((p) => RECRUITER_BASE_PLAN_SLUGS.has(p.slug))
-    .sort((a, b) => a.sort_order - b.sort_order)
+  const recruiterPlans = (plans.recruiter || [])
+    .filter((plan) => plan.slug in RECRUITER_PLAN_COPY)
     .map((plan) => {
-      if (!featuredAddOn || plan.slug !== 'job_tier1_diy') {
-        return plan;
-      }
-      const features = Array.isArray(plan.features) ? plan.features : [];
+      const copy = RECRUITER_PLAN_COPY[plan.slug];
       return {
         ...plan,
-        features: [
-          ...features,
-          t('pricing.optionalAddOn', {
-            name: localizePlan(featuredAddOn, locale).name,
-            amount: featuredAddOn.amount_xaf.toLocaleString(locale === 'fr' ? 'fr-FR' : 'en-US'),
-          }),
-        ],
+        description: t(`pricing.recruiter.${copy.key}.description`),
+        features: Array.from({ length: copy.features }, (_, i) =>
+          t(`pricing.recruiter.${copy.key}.feature${i + 1}`)
+        ),
       };
     });
+  const shortlistPlan = (plans.recruiter || []).find((plan) => plan.slug === SHORTLIST_PLAN_SLUG);
 
   const showJobSeeker = roleFilter === null || roleFilter === 'job_seeker';
   const showTalent = roleFilter === null || roleFilter === 'talent';
@@ -177,17 +172,19 @@ export default function PricingClient({ plans }: { plans: PlansByRole }) {
             <p className="text-gray-400 mb-6">
               {t('pricing.recruiterDescription')}
             </p>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {recruiterBasePlans.map((plan) => (
-                <PlanCard
-                  key={plan.id}
-                  plan={plan}
-                  onSubscribe={() => handleSubscribe(plan)}
-                  ctaLabel={t('pricing.chooseAtPosting')}
-                />
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              {recruiterPlans.map((plan) => (
+                <PlanCard key={plan.id} plan={plan} onSubscribe={() => handleSubscribe(plan)} />
               ))}
-              {recruiterBasePlans.length === 0 && (
-                <p className="text-gray-500 col-span-2">{t('pricing.noRecruiterPlans')}</p>
+              {recruiterPlans.length === 0 && (
+                <p className="text-gray-500 col-span-3">{t('pricing.noRecruiterPlans')}</p>
+              )}
+              {shortlistPlan && (
+                <PlanCard
+                  plan={shortlistPlan}
+                  onSubscribe={() => router.push(addLocalePrefix('/contact', locale))}
+                  ctaLabel={t('pricing.contactToOrder')}
+                />
               )}
             </div>
           </section>
@@ -243,11 +240,13 @@ function PlanCard({
           {plan.amount_xaf.toLocaleString(locale === 'fr' ? 'fr-FR' : 'en-US')}
         </span>
         <span className="text-gray-400 text-sm ml-1">CFA</span>
-        {plan.duration_days && (
-          <span className="text-gray-500 text-sm ml-1">
-            {t('pricing.daysSuffix', { count: plan.duration_days })}
-          </span>
-        )}
+        <span className="text-gray-500 text-sm ml-1">
+          {plan.duration_days
+            ? t('pricing.daysSuffix', { count: plan.duration_days })
+            : plan.plan_type === 'per_job'
+              ? t('pricing.perJob')
+              : t('pricing.oneTime')}
+        </span>
       </div>
       <ul className="space-y-2 mb-6 flex-1">
         {features.map((feature, i) => (
@@ -277,7 +276,7 @@ function PlanCard({
             : 'bg-gray-700 hover:bg-gray-600 text-white'
         }`}
       >
-        {ctaLabel || (plan.plan_type === 'per_job' ? t('pricing.chooseAtPosting') : t('pricing.subscribe'))}
+        {ctaLabel || t('pricing.subscribe')}
       </button>
     </div>
   );

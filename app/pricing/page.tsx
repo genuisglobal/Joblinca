@@ -1,3 +1,6 @@
+import type { Metadata } from 'next';
+import { getRequestLocale } from '@/lib/i18n/server';
+import { getServerT } from '@/lib/i18n/server-t';
 import { fetchActivePlans, type PlansByRole } from '@/lib/pricing/plans';
 import PricingClient from './PricingClient';
 
@@ -6,6 +9,11 @@ import PricingClient from './PricingClient';
 // force-dynamic alone still lets Next.js reuse a cached database reply.
 export const dynamic = 'force-dynamic';
 export const fetchCache = 'force-no-store';
+
+export function generateMetadata(): Metadata {
+  const t = getServerT(getRequestLocale());
+  return { title: t('pricing.metaTitle'), description: t('pricing.metaDescription') };
+}
 
 export default async function PricingPage() {
   let plans: PlansByRole = {};
