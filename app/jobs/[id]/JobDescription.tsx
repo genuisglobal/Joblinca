@@ -31,7 +31,7 @@ export default function JobDescription({
     <div>
       <div
         id={contentId}
-        className={`relative space-y-3 text-[15px] leading-relaxed text-gray-300 ${
+        className={`relative space-y-3 [overflow-wrap:anywhere] text-[15px] leading-relaxed text-gray-300 ${
           collapsed ? 'max-h-80 overflow-hidden lg:max-h-none lg:overflow-visible' : ''
         }`}
       >

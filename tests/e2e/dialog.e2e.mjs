@@ -79,8 +79,14 @@ for (const [width, height] of SIZES) {
     await page.getByRole('button', { name: 'Switch to French' }).click();
     await page.waitForURL(/\/fr\/pricing/);
     await page.getByText('Premium mensuel', { exact: true }).waitFor();
-    const cookies = await context.cookies();
-    assert.ok(cookies.some((c) => c.name === 'lang' && c.value === 'fr'), 'language not remembered');
+    // The cookie can land just after the French page has rendered.
+    let remembered = false;
+    for (let attempt = 0; attempt < 30 && !remembered; attempt++) {
+      const cookies = await context.cookies();
+      remembered = cookies.some((c) => c.name === 'lang' && c.value === 'fr');
+      if (!remembered) await page.waitForTimeout(100);
+    }
+    assert.ok(remembered, 'language not remembered');
     await page.goto(`${BASE_URL}/pricing`, { waitUntil: 'load' });
     assert.match(page.url(), /\/fr\/pricing/);
   });

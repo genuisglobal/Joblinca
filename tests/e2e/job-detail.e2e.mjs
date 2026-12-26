@@ -84,6 +84,18 @@ const descriptionHeading = (page) => page.locator('h2', { hasText: 'Job Descript
     assert.ok(expandedHeight > collapsedHeight, 'did not expand');
   });
 
+  await check('a long web link in the open description wraps', async () => {
+    const pageWidth = await page.locator('button[aria-controls][aria-expanded="true"]').first().evaluate((toggle) => {
+      const probe = document.createElement('p');
+      probe.textContent = `https://example.com/${'a'.repeat(120)}`;
+      document.getElementById(toggle.getAttribute('aria-controls')).append(probe);
+      const width = document.documentElement.scrollWidth;
+      probe.remove();
+      return width;
+    });
+    assert.equal(pageWidth, 360);
+  });
+
   await check('description text is fully in the page, with no raw HTML entities', async () => {
     const text = await descriptionHeading(page).locator('xpath=..').innerText();
     assert.ok(text.length > 400, 'description looks truncated');
