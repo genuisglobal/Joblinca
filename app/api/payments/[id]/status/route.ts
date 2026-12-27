@@ -115,6 +115,7 @@ export async function GET(
       payment_phone: latestTransaction.payment_phone ?? null,
       job_id: latestTransaction.job_id ?? null,
       add_on_slugs: addOnSlugs,
+      hire_fee_id: typeof metadata.hire_fee_id === 'string' ? metadata.hire_fee_id : null,
       subtotal_amount:
         typeof billing.subtotal_amount === 'number' ? billing.subtotal_amount : null,
       processing_fee_percent:

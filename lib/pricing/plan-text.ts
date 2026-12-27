@@ -19,6 +19,7 @@ const FRENCH_PLAN_TEXT: Record<string, string> = {
   'DIY Posting': 'Publication autonome',
   'Featured Add-on': 'Mise en avant',
   'Shortlist Service': 'Service de présélection',
+  'Pay only if you hire': 'Payez seulement si vous recrutez',
   // Descriptions
   'Full access for 1 month': 'Accès complet pendant 1 mois',
   'Full access for 3 months': 'Accès complet pendant 3 mois',
@@ -33,7 +34,14 @@ const FRENCH_PLAN_TEXT: Record<string, string> = {
   'Post and manage your job listing': "Publiez et gérez votre offre d'emploi",
   'Feature your job listing': "Mettez votre offre d'emploi en avant",
   'We screen and shortlist candidates': 'Nous évaluons et présélectionnons les candidats',
+  'Deposit now; the balance is due only if you hire someone from your shortlist':
+    "Un acompte maintenant ; le solde n'est dû que si vous recrutez une personne de la présélection",
   // Features
+  'Ranked shortlist of screened candidates within 72 hours':
+    'Présélection classée de candidats évalués sous 72 heures',
+  '15,000 CFA deposit now': 'Acompte de 15 000 CFA maintenant',
+  '70,000 CFA balance for each person you hire from the shortlist within 6 months':
+    'Solde de 70 000 CFA pour chaque personne de la présélection recrutée dans les 6 mois',
   'Unlimited AI resume optimization': 'Optimisation de CV par IA illimitée',
   'Premium resume templates & PDF download': 'Modèles de CV premium et téléchargement PDF',
   'AI interview simulation': "Simulation d'entretien par IA",
