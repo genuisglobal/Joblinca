@@ -15,6 +15,8 @@ interface StatusResponse {
   payment_phone: string | null;
   job_id: string | null;
   add_on_slugs: string[];
+  plan_type: string | null;
+  hire_fee_id: string | null;
 }
 
 const MAX_ATTEMPTS = 60; // 5 minutes at 5-second intervals
@@ -56,6 +58,11 @@ export default function PaymentReturnPage() {
       setPhone((prev) => prev || toLocalPhone(data.payment_phone));
 
       if (data.status === 'completed') {
+        // Per-job plans and hire fees have no subscription to show.
+        if (data.hire_fee_id || data.plan_type === 'per_job') {
+          router.replace('/dashboard/recruiter/shortlists?paid=1');
+          return;
+        }
         router.replace(`/payment/subscription-active?tx=${encodeURIComponent(txId)}`);
         return;
       }
@@ -107,7 +114,7 @@ export default function PaymentReturnPage() {
   }, [checkStatus, txId]);
 
   async function retryPayment(gateway: 'CM_MTNMOMO' | 'CM_ORANGE') {
-    if (!statusData?.plan_slug) {
+    if (!statusData?.plan_slug && !statusData?.hire_fee_id) {
       setRetryError('Plan details were not found for this transaction. Please retry from Pricing.');
       return;
     }
@@ -122,10 +129,15 @@ export default function PaymentReturnPage() {
 
     try {
       const body: Record<string, unknown> = {
-        plan_slug: statusData.plan_slug,
         phone_number: phone.trim(),
         gateway,
       };
+
+      if (statusData.hire_fee_id) {
+        body.hire_fee_id = statusData.hire_fee_id;
+      } else {
+        body.plan_slug = statusData.plan_slug;
+      }
 
       if (statusData.job_id) {
         body.job_id = statusData.job_id;

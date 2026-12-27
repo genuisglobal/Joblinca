@@ -6,6 +6,7 @@ import {
   type LegacyApplicationStatus,
 } from '@/lib/hiring-pipeline/mapping';
 import { sendApplicationStatusAlertWhatsapp } from '@/lib/messaging/whatsapp';
+import { recordHireFromApplication } from '@/lib/vetting/hires';
 import { isEmailDeliveryConfigured, sendApplicationStatusEmail } from '@/lib/messaging/email';
 
 export type { LegacyApplicationStatus } from '@/lib/hiring-pipeline/mapping';
@@ -620,6 +621,12 @@ export async function moveApplicationToStage(params: {
         trigger: params.trigger || 'manual',
       },
     });
+  }
+
+  if (toStage.stage_type === 'hire') {
+    // Candidates introduced on a shortlist may carry a hire fee. Done here so
+    // single, bulk and stage moves all count. Never throws.
+    await recordHireFromApplication(db, params.applicationId);
   }
 
   const candidateNotification = await sendCandidateStageNotification({

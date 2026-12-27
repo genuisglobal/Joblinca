@@ -6,6 +6,7 @@ import PaymentModal from '@/app/components/PaymentModal';
 import { useTranslation } from '@/lib/i18n';
 import { addLocalePrefix } from '@/lib/i18n/locale';
 import { localizePlan } from '@/lib/pricing/plan-text';
+import { SHORTLIST_PLAN_SLUGS } from '@/lib/vetting/billing';
 import type { PlansByRole, PricingPlan as Plan } from '@/lib/pricing/plans';
 
 type DurationFilter = 'monthly' | 'quarterly' | 'biannual';
@@ -21,9 +22,8 @@ const RECRUITER_PLAN_COPY: Record<string, { key: string; features: number }> = {
   recruiter_trusted: { key: 'trusted', features: 2 },
   recruiter_premium: { key: 'premium', features: 3 },
 };
-// Nothing in the app can take payment for a per-job plan yet, so the Shortlist
-// Service is ordered by contacting us and the other per-job plans are not shown.
-const SHORTLIST_PLAN_SLUG = 'job_tier2_shortlist';
+// Shortlists are bought for one job, from the recruiter's Shortlists page. The
+// other per-job plans have no buying screen, so they are not shown.
 
 function normalizeRoleFilter(raw: string | null): RoleFilter {
   const normalized = (raw || '').trim().toLowerCase();
@@ -76,7 +76,9 @@ export default function PricingClient({ plans }: { plans: PlansByRole }) {
         ),
       };
     });
-  const shortlistPlan = (plans.recruiter || []).find((plan) => plan.slug === SHORTLIST_PLAN_SLUG);
+  const shortlistPlans = (plans.recruiter || []).filter((plan) =>
+    SHORTLIST_PLAN_SLUGS.includes(plan.slug)
+  );
 
   const showJobSeeker = roleFilter === null || roleFilter === 'job_seeker';
   const showTalent = roleFilter === null || roleFilter === 'talent';
@@ -179,14 +181,25 @@ export default function PricingClient({ plans }: { plans: PlansByRole }) {
               {recruiterPlans.length === 0 && (
                 <p className="text-gray-500 col-span-3">{t('pricing.noRecruiterPlans')}</p>
               )}
-              {shortlistPlan && (
-                <PlanCard
-                  plan={shortlistPlan}
-                  onSubscribe={() => router.push(addLocalePrefix('/contact', locale))}
-                  ctaLabel={t('pricing.contactToOrder')}
-                />
-              )}
             </div>
+            {shortlistPlans.length > 0 && (
+              <>
+                <h3 className="text-xl font-bold mt-10 mb-2">{t('pricing.shortlistTitle')}</h3>
+                <p className="text-gray-400 mb-6">{t('pricing.shortlistDescription')}</p>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  {shortlistPlans.map((plan) => (
+                    <PlanCard
+                      key={plan.id}
+                      plan={plan}
+                      onSubscribe={() =>
+                        router.push(addLocalePrefix('/dashboard/recruiter/shortlists', locale))
+                      }
+                      ctaLabel={t('pricing.orderShortlist')}
+                    />
+                  ))}
+                </div>
+              </>
+            )}
           </section>
         )}
       </div>
